@@ -16,10 +16,12 @@ import WorkflowsTable from "./WorkflowsTable/WorkflowsTable";
 
 const WorkflowsDataFetcher = ({
   visit,
+  scanNumber,
   workflowsViewMode,
   selectedScans,
 }: {
   visit: Visit;
+  scanNumber: number | null;
   workflowsViewMode: WorkflowsViewMode;
   selectedScans: SelectedScans;
 }) => {
@@ -47,6 +49,7 @@ const WorkflowsDataFetcher = ({
                     selectedWorkflowId={selectedWorkflowId}
                     setSelectedWorkflowId={setSelectedWorkflowId}
                     setSelectedWorkflowName={setSelectedWorkflowName}
+                    scanNumber={scanNumber}
                   />
                 </AccordionDetails>
               </Accordion>
@@ -63,6 +66,7 @@ const WorkflowsDataFetcher = ({
           <Stack direction="row" spacing={1}>
             <WorkflowsList
               visit={visit}
+              scanNumber={scanNumber}
               selectedWorkflowId={selectedWorkflowId}
               setSelectedWorkflowId={setSelectedWorkflowId}
               setSelectedWorkflowName={setSelectedWorkflowName}
