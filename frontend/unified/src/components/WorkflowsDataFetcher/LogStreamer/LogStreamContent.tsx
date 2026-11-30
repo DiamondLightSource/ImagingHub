@@ -57,6 +57,9 @@ const LogStreamContent = ({
           fontSize: "10px",
           height: "60vh",
           whiteSpace: "pre-wrap",
+          border: 1,
+          borderRadius: 1,
+          borderColor: "#89987880",
         }}
       >
         {logUnavailable ? (
