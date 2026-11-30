@@ -151,12 +151,9 @@ export const I12ParameterConfiguration: React.FC<TemplateComponentProps> = ({
   };
 
   useEffect(() => {
-    const date = new Date();
-    const httomoOutdirName = `${date.getDate()}-${date.getMonth()}-${date.getFullYear()}_${date.getHours()}-${date.getMinutes()}-${date.getSeconds()}_output`;
     setParameters({
       config: generatePipeline(),
       output: visitDirpath + outputFolder,
-      "httomo-outdir-name": httomoOutdirName,
     });
   }, [
     loaderParams,
