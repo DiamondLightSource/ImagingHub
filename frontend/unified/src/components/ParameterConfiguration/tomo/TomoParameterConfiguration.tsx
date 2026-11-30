@@ -13,8 +13,6 @@ import Loader from "../../../../../tomography/src/components/loader/Loader";
 import { useLoader } from "../../../../../tomography/src/contexts/LoaderContext";
 import ParameterSweepForm from "../../../../../tomography/src/components/workflows/sweepPipeline/ParameterSweepForm";
 
-const HTTOMO_OUTDIR_NAME = "sweep-run";
-
 export const CorSweepParameterConfiguration = ({
   setParameters,
   visitDirpath,
@@ -75,7 +73,6 @@ export const CorSweepParameterConfiguration = ({
   useEffect(() => {
     setParameters({
       config: generatePipeline(),
-      "httomo-outdir-name": HTTOMO_OUTDIR_NAME,
       output: visitDirpath + outputFolder,
     });
   }, [applyNormalisation, sweepValues, outputFolder, loaderParams]);

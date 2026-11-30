@@ -93,6 +93,10 @@ export const ParameterConfiguration: React.FC<ParameterConfigurationProps> = ({
     };
     if (template!.includes("httomo")) {
       parameters["input"] = rawDataFilepath;
+
+      const date = new Date();
+      const httomoOutdirName = `${date.getDate()}-${date.getMonth()}-${date.getFullYear()}_${date.getHours()}-${date.getMinutes()}-${date.getSeconds()}_output`;
+      parameters["httomo-outdir-name"] = httomoOutdirName;
     }
     mutation({
       variables: {

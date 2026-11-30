@@ -63,12 +63,9 @@ export const I13ParameterConfiguration: React.FC<TemplateComponentProps> = ({
             });
           }}
           setParameters={(pipelineParams) => {
-            const date = new Date();
-            const httomoOutdirName = `${date.getDate()}-${date.getMonth()}-${date.getFullYear()}_${date.getHours()}-${date.getMinutes()}-${date.getSeconds()}_output`;
             setParameters({
               config: pipelineParams,
               output: visitDirpath + outputFolder,
-              "httomo-outdir-name": httomoOutdirName,
             });
           }}
         />
