@@ -51,8 +51,6 @@ const LogStreamContent = ({
       <Box
         ref={containerRef}
         sx={{
-          background: "#000000",
-          color: "#FFFFFF",
           overflow: "auto",
           padding: 1,
           fontFamily: "monospace",
