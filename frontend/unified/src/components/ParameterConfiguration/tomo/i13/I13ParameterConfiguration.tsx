@@ -53,8 +53,6 @@ export const I13ParameterConfiguration: React.FC<TemplateComponentProps> = ({
       return (
         <I13180360PipelineConfigurationComponent
           visitDirpath={visitDirpath}
-          outputFolder={outputFolder}
-          setOutputFolder={setOutputFolder}
           pipelineParameterConfig={config.scanConfig}
           setPipelineParameterConfig={(pipelineConfig) => {
             setConfig({
