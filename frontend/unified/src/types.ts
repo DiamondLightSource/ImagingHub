@@ -4,15 +4,15 @@ import { InstrumentSessionQuery } from "./graphql/__generated__/InstrumentSessio
 import { SchemaConfig } from "./beamline.config";
 
 const Technique = {
-  Dpc: "Dpc",
+  Dpc: "DPC",
   Nbed: "Nbed",
   Mib: "Mib",
   Ptyrex: "Ptyrex",
   Ptypy: "Ptypy",
   Httomo: "Httomo",
-  Xanes: "Xanes",
-  Xrd: "Xrd",
-  Xrf: "Xrf",
+  Xanes: "XANES",
+  Xrd: "XRD",
+  Xrf: "XRF",
 } as const;
 type Technique = (typeof Technique)[keyof typeof Technique];
 export { Technique };
