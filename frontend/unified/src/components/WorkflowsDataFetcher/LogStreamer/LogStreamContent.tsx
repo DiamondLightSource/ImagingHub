@@ -57,7 +57,7 @@ const LogStreamContent = ({
           padding: 1,
           fontFamily: "monospace",
           fontSize: "10px",
-          height: 180,
+          height: "60vh",
           whiteSpace: "pre-wrap",
         }}
       >
