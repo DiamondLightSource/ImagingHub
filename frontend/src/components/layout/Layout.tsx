@@ -17,7 +17,8 @@ import {
 import { NavbarSessionSelector } from "../unified/src/components/NavbarSessionSelector";
 import { apolloClientUlims } from "./ApolloClient";
 import { ApolloProvider } from "@apollo/client/react";
-import { AppState, AppStatus, OutletContextType } from "../unified/src/types";
+import { AppState, AppStatus, OutletContextType } from "../../../unified/src/types";
+import TopBar from "./TopBar";
 
 const MainContainer = styled(Box)({
   display: "flex",
@@ -33,6 +34,8 @@ const Layout = () => {
   const [appStatus, setAppStatus] = useState<AppStatus>({
     state: AppState.LOADING,
   });
+
+  const [open, setOpen] = useState<boolean>(true);
 
   if (auth.errors) {
     return <Alert severity="error">{auth.errors.join(", ")}</Alert>;
@@ -63,7 +66,8 @@ const Layout = () => {
       }}
     >
       <CssBaseline />
-      <Navbar
+      <TopBar open={open} setOpen={setOpen} setAppStatus={setAppStatus} />
+      {/* <Navbar
         logo="theme"
         containerWidth={false}
         position="sticky"
@@ -104,7 +108,7 @@ const Layout = () => {
           </>
         }
         sx={{ zIndex: (theme) => theme.zIndex.drawer + 1 }}
-      />
+      /> */}
       <MainContainer>
         <Outlet context={ctx satisfies OutletContextType} />
       </MainContainer>
