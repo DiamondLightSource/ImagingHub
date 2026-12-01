@@ -12,7 +12,6 @@ import { useQuery } from "@apollo/client/react";
 import { INSTRUMENTSESSION_QUERY } from "../../graphql/InstrumentSessionQuery";
 import { DatasetFilterInput } from "../../../../src/__generated__/types";
 import { ScanDateRange, ScanNodeProcessed, SelectedScans } from "../../types";
-import { getBeamlineConfig } from "../../beamline.config";
 import { RowSelectionState, SortDirection } from "./types";
 import { getSchemaConfig } from "../../beamline.config";
 
