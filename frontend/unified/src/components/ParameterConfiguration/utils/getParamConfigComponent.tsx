@@ -17,6 +17,8 @@ import { XrfParameterConfiguration } from "../xrf/XrfParameterConfiguration";
 import { Xrd1dParameterConfiguration } from "../xrd/Xrd1dParameterConfiguration";
 import { Xrd2dParameterConfiguration } from "../xrd/Xrd2dParameterConfiguration";
 import { I12ParameterConfiguration } from "../tomo/I12ParameterConfiguration";
+import { I13ParameterConfiguration } from "../tomo/i13/I13ParameterConfiguration";
+import { K11ParameterConfiguration } from "../tomo/K11ParameterConfiguration.tsx";
 
 type TemplateComponentMapping = {
   [technique in Technique]: {
@@ -45,7 +47,6 @@ export const getParamConfigComponent = (
         <MibParameterConfiguration setParameters={setTemplateParameters} />
       ),
     },
-    [Technique.Ptycho]: {},
     [Technique.Ptypy]: {
       "ptypy-i08-1-nexus": (
         <Suspense fallback={<p>Fetching workflow template...</p>}>
@@ -105,13 +106,27 @@ export const getParamConfigComponent = (
           />
         </LoaderProvider>
       ),
-      "i12-tomo": (
+      "httomo-k11": (
+        <LoaderProvider>
+          <K11ParameterConfiguration
+            setParameters={setTemplateParameters}
+            visitDirpath={visitDirPath}
+          />
+        </LoaderProvider>
+      ),
+      "httomo-i12": (
         <LoaderProvider>
           <I12ParameterConfiguration
             setParameters={setTemplateParameters}
             visitDirpath={visitDirPath}
           />
         </LoaderProvider>
+      ),
+      "httomo-i13": (
+        <I13ParameterConfiguration
+          setParameters={setTemplateParameters}
+          visitDirpath={visitDirPath}
+        />
       ),
     },
     [Technique.Xanes]: {

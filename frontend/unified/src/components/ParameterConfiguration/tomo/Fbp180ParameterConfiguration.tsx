@@ -10,7 +10,6 @@ import {
 
 export const Fbp180ParameterConfiguration: React.FC<TemplateComponentProps> = ({
   setParameters,
-  setResourceParameters,
   visitDirpath,
 }: TemplateComponentProps) => {
   const [applyStripeRemoval, setApplyStripeRemoval] = useState<boolean>(true);
@@ -143,16 +142,9 @@ export const Fbp180ParameterConfiguration: React.FC<TemplateComponentProps> = ({
   };
 
   useEffect(() => {
-    const date = new Date();
-    const httomoOutdirName = `${date.getDate()}-${date.getMonth()}-${date.getFullYear()}_${date.getHours()}-${date.getMinutes()}-${date.getSeconds()}_output`;
     setParameters({
       config: generatePipeline(),
       output: visitDirpath + outputFolder,
-      "httomo-outdir-name": httomoOutdirName,
-    });
-    setResourceParameters({
-      nprocs: 4,
-      memory: "200Gi",
     });
   }, [applyStripeRemoval, stripeRemovalParameters, outputFolder, loaderParams]);
 

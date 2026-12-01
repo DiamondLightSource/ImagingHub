@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useState } from "react";
+import { CircularProgress } from "@mui/material";
 import { ArtifactSelector, Artifact } from "./ArtifactSelector";
-import { Switch } from "@mui/material";
 import { NDT } from "@diamondlightsource/davidia";
 import ndarray from "ndarray";
 import { decode } from "fast-png";
@@ -29,7 +29,7 @@ const imageIterator = (
 };
 
 type PlotProps = {
-  workflowName: string | null;
+  workflowName: string;
   queryData: ArtifactSelectorFragment;
 };
 
@@ -40,7 +40,6 @@ export const Plot: React.FC<PlotProps> = ({ workflowName, queryData }) => {
     null
   );
   const [totalImages, setTotalImages] = useState<number | null>(null);
-  const [isPlottingEnabled, setIsPlottingEnabled] = useState<boolean>(false);
 
   // TODO: straightforward way to have the plot component toggle keep its value when the
   // selected workflow changes, but the artifact data is reset to avoid potentially
@@ -95,26 +94,8 @@ export const Plot: React.FC<PlotProps> = ({ workflowName, queryData }) => {
     }
   }, [artifact]);
 
-  const displayArtifactSelectorOrNoWorkflowSelected = () => {
-    if (isPlottingEnabled) {
-      if (workflowName === null) {
-        return <p>No workflow selected</p>;
-      }
-      return (
-        <Suspense fallback={<div>Loading...</div>}>
-          <ArtifactSelector
-            key={workflowName}
-            setArtifact={setArtifact}
-            isPlottingEnabled={isPlottingEnabled}
-            queryData={queryData}
-          />
-        </Suspense>
-      );
-    }
-  };
-
   const displayDataPlotterOrLoadingProgress = () => {
-    if (isPlottingEnabled && workflowName !== null && artifact !== null) {
+    if (artifact !== null) {
       if (
         artifactData !== null &&
         artifactData.length >= 1 &&
@@ -137,19 +118,30 @@ export const Plot: React.FC<PlotProps> = ({ workflowName, queryData }) => {
             )}
           </>
         );
+      } else if (
+        artifactData === null ||
+        (artifactData !== null && artifactData.length === 0)
+      ) {
+        return (
+          <div
+            style={{ display: "flex", justifyContent: "center", marginTop: 10 }}
+          >
+            <CircularProgress enableTrackSlot size={80} />
+          </div>
+        );
       }
     }
   };
 
   return (
     <>
-      <Switch
-        size="small"
-        checked={isPlottingEnabled}
-        onChange={() => setIsPlottingEnabled(!isPlottingEnabled)}
-        slotProps={{ input: { "aria-label": "controlled" } }}
-      />
-      {displayArtifactSelectorOrNoWorkflowSelected()}
+      <Suspense fallback={<div>Loading...</div>}>
+        <ArtifactSelector
+          key={workflowName}
+          setArtifact={setArtifact}
+          queryData={queryData}
+        />
+      </Suspense>
       {displayDataPlotterOrLoadingProgress()}
     </>
   );

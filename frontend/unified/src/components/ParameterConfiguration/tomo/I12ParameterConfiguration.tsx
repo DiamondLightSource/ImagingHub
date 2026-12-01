@@ -10,10 +10,11 @@ import {
   CenteringParameterConfiguration,
   DistortionCorrectionParameterConfiguration,
   DistortionCorrectionParameters,
-  PaganinFilterParameterConfiguration,
+  OutputFolderConfiguration,
   PaganinFilterParameters,
   StripeRemovalParameterConfiguration,
   StripeRemovalParameters,
+  ToggleablePaganinFilterParameterConfiguration,
 } from "./methodComponents";
 
 export const I12ParameterConfiguration: React.FC<TemplateComponentProps> = ({
@@ -39,6 +40,7 @@ export const I12ParameterConfiguration: React.FC<TemplateComponentProps> = ({
     smin: -50,
     smax: 50,
   });
+  const [applyPaganinFilter, setApplyPaganinFilter] = useState<boolean>(true);
   const [paganinFilterParameters, setPaganinFilterParameters] =
     useState<PaganinFilterParameters>({
       pixelSize: 1.28,
@@ -143,19 +145,25 @@ export const I12ParameterConfiguration: React.FC<TemplateComponentProps> = ({
       });
     }
 
-    pipeline.push(paganinFilterMethod);
+    if (applyPaganinFilter) {
+      pipeline.push(paganinFilterMethod);
+    } else {
+      pipeline.push({
+        method: "minus_log",
+        module_path: "httomolibgpu.prep.normalize",
+        parameters: {},
+      });
+    }
+
     pipeline.push(reconMethod);
 
     return pipeline;
   };
 
   useEffect(() => {
-    const date = new Date();
-    const httomoOutdirName = `${date.getDate()}-${date.getMonth()}-${date.getFullYear()}_${date.getHours()}-${date.getMinutes()}-${date.getSeconds()}_output`;
     setParameters({
       config: generatePipeline(),
       output: visitDirpath + outputFolder,
-      "httomo-outdir-name": httomoOutdirName,
     });
   }, [
     loaderParams,
@@ -165,6 +173,7 @@ export const I12ParameterConfiguration: React.FC<TemplateComponentProps> = ({
     stripeRemovalParameters,
     centeringMethodType,
     centeringMethodParameters,
+    applyPaganinFilter,
     paganinFilterParameters,
     outputFolder,
   ]);
@@ -210,7 +219,11 @@ export const I12ParameterConfiguration: React.FC<TemplateComponentProps> = ({
               parameters={centeringMethodParameters}
               setParameters={setCenteringMethodParameters}
             />
-            <PaganinFilterParameterConfiguration
+            <ToggleablePaganinFilterParameterConfiguration
+              toggleable={{
+                active: applyPaganinFilter,
+                setActive: setApplyPaganinFilter,
+              }}
               parameters={paganinFilterParameters}
               setParameters={setPaganinFilterParameters}
             />
@@ -229,20 +242,10 @@ export const I12ParameterConfiguration: React.FC<TemplateComponentProps> = ({
         <Typography gutterBottom variant="h6" color="primary">
           <strong>Output</strong>
         </Typography>
-        <TextField
-          variant="outlined"
-          size="small"
-          value={outputFolder}
-          onChange={(e) => setOutputFolder(e.target.value)}
-          slotProps={{
-            input: {
-              startAdornment: (
-                <InputAdornment position="start" sx={{ marginRight: 0 }}>
-                  <Typography>{visitDirpath}</Typography>
-                </InputAdornment>
-              ),
-            },
-          }}
+        <OutputFolderConfiguration
+          visitDirpath={visitDirpath}
+          outputFolder={outputFolder}
+          setOutputFolder={setOutputFolder}
         />
       </Card>
     </>
