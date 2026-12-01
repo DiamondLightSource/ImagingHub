@@ -11,11 +11,13 @@ import { CenteringMode, Magnification } from "./types";
 import {
   Centering180ParameterConfiguration,
   Centering180Parameters,
+  Centering360ParameterConfiguration,
   Centering360Parameters,
   CenteringMethodType,
   LoaderParameterConfiguration,
   MinimalLoaderPreviewParameters,
   ParameterSweepConfiguration,
+  Sino360To180ParameterConfiguration,
   Sino360To180Parameters,
   SweepParameters,
 } from "../methodComponents";
@@ -23,6 +25,9 @@ import {
   DEFAULT_CENTERING_180_AUTO_PARAMETER_VALUES,
   DEFAULT_CENTERING_180_FIXED_PARAMETER_VALUES,
   DEFAULT_CENTERING_180_SWEEP_PARAMETER_VALUES,
+  DEFAULT_CENTERING_360_AUTO_PARAMETER_VALUES,
+  DEFAULT_CENTERING_360_FIXED_PARAMETER_VALUES,
+  DEFAULT_CENTERING_360_SWEEP_PARAMETER_VALUES,
   I13180360PipelineConfigurationComponentProps,
 } from "./I13180360ParameterConfiguration";
 import { generateDistortionCorrectionCoefficientsFilepath } from "./utils";
@@ -337,12 +342,159 @@ export const I13180360AbsorptionPipelineConfigurationComponent: React.FC<
     }
   };
 
+  const display360Configurator = (
+    degreesConfig: I13360AbsorptionPipelineParameterConfig
+  ) => {
+    switch (degreesConfig.centeringMode) {
+      case "Auto":
+        return (
+          <Centering360ParameterConfiguration
+            parameters={degreesConfig.parameters}
+            setParameters={(params) => {
+              setConfig({
+                degreesType: CenteringMethodType[360],
+                degreesConfig: {
+                  centeringMode: CenteringMode.Auto,
+                  parameters: params,
+                },
+              });
+            }}
+          />
+        );
+      case "Sweep":
+        return (
+          <>
+            <Stack direction="row" spacing={1} alignItems="center">
+              <Typography>Loader / detector Y</Typography>
+              <LoaderParameterConfiguration
+                parameters={degreesConfig.parameters.loader}
+                setParameters={(params) => {
+                  setConfig({
+                    degreesType: CenteringMethodType[360],
+                    degreesConfig: {
+                      centeringMode: CenteringMode.Sweep,
+                      parameters: {
+                        ...degreesConfig.parameters,
+                        loader: params,
+                      },
+                    },
+                  });
+                }}
+              />
+            </Stack>
+            <Stack
+              direction="row"
+              spacing={1}
+              paddingTop={1}
+              alignItems="center"
+            >
+              <Typography>Stitching</Typography>
+              <Sino360To180ParameterConfiguration
+                parameters={degreesConfig.parameters.stitching}
+                setParameters={(params) =>
+                  setConfig({
+                    degreesType: CenteringMethodType[360],
+                    degreesConfig: {
+                      centeringMode: CenteringMode.Sweep,
+                      parameters: {
+                        ...degreesConfig.parameters,
+                        stitching: params,
+                      },
+                    },
+                  })
+                }
+              />
+            </Stack>
+            <Stack
+              direction="row"
+              spacing={1}
+              paddingTop={1}
+              alignItems="center"
+            >
+              <Typography>Recon</Typography>
+              <ParameterSweepConfiguration
+                parameters={degreesConfig.parameters.center}
+                setParameters={(params) =>
+                  setConfig({
+                    degreesType: CenteringMethodType[360],
+                    degreesConfig: {
+                      centeringMode: CenteringMode.Sweep,
+                      parameters: {
+                        ...degreesConfig.parameters,
+                        center: params,
+                      },
+                    },
+                  })
+                }
+              />
+            </Stack>
+          </>
+        );
+      case "Fixed":
+        return (
+          <>
+            <Stack
+              direction="row"
+              spacing={1}
+              paddingTop={1}
+              alignItems="center"
+            >
+              <Typography>Stitching</Typography>
+              <Sino360To180ParameterConfiguration
+                parameters={degreesConfig.parameters.stitching}
+                setParameters={(params) =>
+                  setConfig({
+                    degreesType: CenteringMethodType[360],
+                    degreesConfig: {
+                      centeringMode: CenteringMode.Fixed,
+                      parameters: {
+                        ...degreesConfig.parameters,
+                        stitching: params,
+                      },
+                    },
+                  })
+                }
+              />
+            </Stack>
+            <Stack
+              direction="row"
+              spacing={1}
+              paddingTop={1}
+              alignItems="center"
+            >
+              <Typography>Recon</Typography>
+              <TextField
+                variant="outlined"
+                size="small"
+                value={degreesConfig.parameters.center}
+                label="centre of rotation"
+                type="number"
+                sx={{ marginTop: 1 }}
+                onChange={(e) =>
+                  setConfig({
+                    degreesType: CenteringMethodType[360],
+                    degreesConfig: {
+                      centeringMode: CenteringMode.Fixed,
+                      parameters: {
+                        ...degreesConfig.parameters,
+                        center: Number(e.target.value),
+                      },
+                    },
+                  })
+                }
+              />
+            </Stack>
+          </>
+        );
+    }
+  };
+
   const displayPipelineParameterConfigurator = () => {
     switch (config.degreesType) {
       case CenteringMethodType[180]:
         return display180Configurator(config.degreesConfig);
       case CenteringMethodType[360]:
-      // TODO
+        return display360Configurator(config.degreesConfig);
     }
   };
 
@@ -364,7 +516,7 @@ export const I13180360AbsorptionPipelineConfigurationComponent: React.FC<
         marginBottom={1}
       >
         <Stack direction="row" spacing={2} display="flex" alignItems="center">
-          <Typography>Centering</Typography>
+          <Typography>Centering mode</Typography>
           <ToggleButtonGroup
             exclusive
             value={config.degreesConfig.centeringMode}
@@ -376,26 +528,35 @@ export const I13180360AbsorptionPipelineConfigurationComponent: React.FC<
               if (newValue) {
                 if (newValue === "Auto") {
                   setConfig({
-                    degreesType: CenteringMethodType[180],
+                    degreesType: config.degreesType,
                     degreesConfig: {
                       centeringMode: CenteringMode.Auto,
-                      parameters: DEFAULT_CENTERING_180_AUTO_PARAMETER_VALUES,
+                      parameters:
+                        config.degreesType === CenteringMethodType[180]
+                          ? DEFAULT_CENTERING_180_AUTO_PARAMETER_VALUES
+                          : DEFAULT_CENTERING_360_AUTO_PARAMETER_VALUES,
                     },
                   });
                 } else if (newValue === "Sweep") {
                   setConfig({
-                    degreesType: CenteringMethodType[180],
+                    degreesType: config.degreesType,
                     degreesConfig: {
                       centeringMode: CenteringMode.Sweep,
-                      parameters: DEFAULT_CENTERING_180_SWEEP_PARAMETER_VALUES,
+                      parameters:
+                        config.degreesType === CenteringMethodType[180]
+                          ? DEFAULT_CENTERING_180_SWEEP_PARAMETER_VALUES
+                          : DEFAULT_CENTERING_360_SWEEP_PARAMETER_VALUES,
                     },
                   });
                 } else {
                   setConfig({
-                    degreesType: CenteringMethodType[180],
+                    degreesType: config.degreesType,
                     degreesConfig: {
                       centeringMode: CenteringMode.Fixed,
-                      parameters: DEFAULT_CENTERING_180_FIXED_PARAMETER_VALUES,
+                      parameters:
+                        config.degreesType === CenteringMethodType[180]
+                          ? DEFAULT_CENTERING_180_FIXED_PARAMETER_VALUES
+                          : DEFAULT_CENTERING_360_FIXED_PARAMETER_VALUES,
                     },
                   });
                 }

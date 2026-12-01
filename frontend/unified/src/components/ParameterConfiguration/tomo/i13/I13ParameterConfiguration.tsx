@@ -14,6 +14,7 @@ import { TemplateComponentProps } from "../../../../types";
 import { CenteringMode, PipelineType, ScanType } from "./types";
 import {
   DEFAULT_CENTERING_180_AUTO_PARAMETER_VALUES,
+  DEFAULT_CENTERING_360_AUTO_PARAMETER_VALUES,
   I13180360PipelineParameterConfig,
   I13180360PipelineConfigurationComponent,
 } from "./I13180360ParameterConfiguration";
@@ -49,7 +50,7 @@ export const I13ParameterConfiguration: React.FC<TemplateComponentProps> = ({
   });
 
   const displayScanTypeConfigurationComponent = () => {
-    if (scanType === ScanType[180]) {
+    if (scanType === ScanType[180] || scanType === ScanType[360]) {
       return (
         <I13180360PipelineConfigurationComponent
           visitDirpath={visitDirpath}
@@ -92,8 +93,34 @@ export const I13ParameterConfiguration: React.FC<TemplateComponentProps> = ({
             if (newValue) {
               if (newValue === "180") {
                 setScanType(ScanType[180]);
+                setConfig({
+                  scanType: ScanType[180],
+                  scanConfig: {
+                    pipelineType: PipelineType.Absorption,
+                    pipelineConfig: {
+                      degreesType: CenteringMethodType[180],
+                      degreesConfig: {
+                        centeringMode: CenteringMode.Auto,
+                        parameters: DEFAULT_CENTERING_180_AUTO_PARAMETER_VALUES,
+                      },
+                    },
+                  },
+                });
               } else if (newValue === "360") {
                 setScanType(ScanType[360]);
+                setConfig({
+                  scanType: ScanType[360],
+                  scanConfig: {
+                    pipelineType: PipelineType.Absorption,
+                    pipelineConfig: {
+                      degreesType: CenteringMethodType[360],
+                      degreesConfig: {
+                        centeringMode: CenteringMode.Auto,
+                        parameters: DEFAULT_CENTERING_360_AUTO_PARAMETER_VALUES,
+                      },
+                    },
+                  },
+                });
               } else if (newValue === "Radiography") {
                 setScanType(ScanType.Radiography);
               } else {
