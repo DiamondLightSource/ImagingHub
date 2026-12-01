@@ -40,6 +40,7 @@ export const I12ParameterConfiguration: React.FC<TemplateComponentProps> = ({
     smin: -50,
     smax: 50,
   });
+  const [applyPaganinFilter, setApplyPaganinFilter] = useState<boolean>(true);
   const [paganinFilterParameters, setPaganinFilterParameters] =
     useState<PaganinFilterParameters>({
       pixelSize: 1.28,
@@ -144,19 +145,25 @@ export const I12ParameterConfiguration: React.FC<TemplateComponentProps> = ({
       });
     }
 
-    pipeline.push(paganinFilterMethod);
+    if (applyPaganinFilter) {
+      pipeline.push(paganinFilterMethod);
+    } else {
+      pipeline.push({
+        method: "minus_log",
+        module_path: "httomolibgpu.prep.normalize",
+        parameters: {},
+      });
+    }
+
     pipeline.push(reconMethod);
 
     return pipeline;
   };
 
   useEffect(() => {
-    const date = new Date();
-    const httomoOutdirName = `${date.getDate()}-${date.getMonth()}-${date.getFullYear()}_${date.getHours()}-${date.getMinutes()}-${date.getSeconds()}_output`;
     setParameters({
       config: generatePipeline(),
       output: visitDirpath + outputFolder,
-      "httomo-outdir-name": httomoOutdirName,
     });
   }, [
     loaderParams,
@@ -166,6 +173,7 @@ export const I12ParameterConfiguration: React.FC<TemplateComponentProps> = ({
     stripeRemovalParameters,
     centeringMethodType,
     centeringMethodParameters,
+    applyPaganinFilter,
     paganinFilterParameters,
     outputFolder,
   ]);
@@ -212,7 +220,10 @@ export const I12ParameterConfiguration: React.FC<TemplateComponentProps> = ({
               setParameters={setCenteringMethodParameters}
             />
             <ToggleablePaganinFilterParameterConfiguration
-              toggleable={null}
+              toggleable={{
+                active: applyPaganinFilter,
+                setActive: setApplyPaganinFilter,
+              }}
               parameters={paganinFilterParameters}
               setParameters={setPaganinFilterParameters}
             />

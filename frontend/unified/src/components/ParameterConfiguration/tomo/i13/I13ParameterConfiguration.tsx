@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Card,
   Stack,
@@ -53,8 +53,6 @@ export const I13ParameterConfiguration: React.FC<TemplateComponentProps> = ({
       return (
         <I13180360PipelineConfigurationComponent
           visitDirpath={visitDirpath}
-          outputFolder={outputFolder}
-          setOutputFolder={setOutputFolder}
           pipelineParameterConfig={config.scanConfig}
           setPipelineParameterConfig={(pipelineConfig) => {
             setConfig({
@@ -63,12 +61,9 @@ export const I13ParameterConfiguration: React.FC<TemplateComponentProps> = ({
             });
           }}
           setParameters={(pipelineParams) => {
-            const date = new Date();
-            const httomoOutdirName = `${date.getDate()}-${date.getMonth()}-${date.getFullYear()}_${date.getHours()}-${date.getMinutes()}-${date.getSeconds()}_output`;
             setParameters({
               config: pipelineParams,
               output: visitDirpath + outputFolder,
-              "httomo-outdir-name": httomoOutdirName,
             });
           }}
         />
@@ -77,6 +72,10 @@ export const I13ParameterConfiguration: React.FC<TemplateComponentProps> = ({
       return <p>Not implemented</p>;
     }
   };
+
+  useEffect(() => {
+    setParameters((prev) => ({ ...prev, output: visitDirpath + outputFolder }));
+  }, [outputFolder]);
 
   return (
     <Stack direction="column" spacing={2} marginBottom={2}>
