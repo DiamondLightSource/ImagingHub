@@ -1,11 +1,6 @@
 import { LinearProgress, Stack, Typography } from "@mui/material";
 import React from "react";
 
-/**
- * Props for the scan selector footer
- *
- * @typedef {ScanSelectorFooterProps}
- */
 type ScanSelectorFooterProps = {
   totalLoaded: number;
   totalCount: number | null;
