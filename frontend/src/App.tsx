@@ -5,7 +5,7 @@ import { App as EpsicApp } from "../ePSIC/src/App";
 import { AppWrapper as UnifiedAppWrapper } from "../unified/src/AppWrapper";
 import { App as UnifiedApp } from "../unified/src/App";
 import { default as Dashboard } from "../dashboard/src/App";
-import { default as Layout } from "./Layout";
+import { default as Layout } from "./components/layout/Layout";
 import { apolloClientUlims } from "./ApolloClient";
 import { ApolloProvider } from "@apollo/client/react";
 
