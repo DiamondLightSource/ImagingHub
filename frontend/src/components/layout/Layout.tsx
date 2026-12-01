@@ -25,13 +25,15 @@ import {
 } from "../../../unified/src/types";
 import TopBar from "./TopBar";
 import { LucideLayoutDashboard } from "lucide-react";
+import { topBarHeight } from "./layoutConstants";
 
 const MainContainer = styled(Box)({
   display: "flex",
+  flex: 1,
   flexDirection: "column",
-  gap: "30px",
+  minWidth: 0,
   minHeight: 0,
-  flexGrow: 1,
+  overflow: "hidden",
 });
 
 const Layout = () => {
@@ -63,14 +65,7 @@ const Layout = () => {
   };
 
   return (
-    <Box
-      sx={{
-        height: "100vh",
-        maxHeight: "100vh",
-        display: "flex",
-        flexDirection: "column",
-      }}
-    >
+    <Box sx={{ display: "flex", height: "100%" }}>
       <CssBaseline />
       <TopBar open={open} setOpen={setOpen} setAppStatus={setAppStatus} />
       <SidebarNav
@@ -135,6 +130,7 @@ const Layout = () => {
         sx={{ zIndex: (theme) => theme.zIndex.drawer + 1 }}
       /> */}
       <MainContainer>
+        <Box height={topBarHeight} flexShrink={0} />
         <Outlet context={ctx satisfies OutletContextType} />
       </MainContainer>
     </Box>
