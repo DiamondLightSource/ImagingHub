@@ -13,12 +13,18 @@ import {
   User,
   useAuth,
   ProgressDelayed,
+  SidebarNav,
 } from "@diamondlightsource/sci-react-ui";
 import { NavbarSessionSelector } from "../unified/src/components/NavbarSessionSelector";
 import { apolloClientUlims } from "./ApolloClient";
 import { ApolloProvider } from "@apollo/client/react";
-import { AppState, AppStatus, OutletContextType } from "../../../unified/src/types";
+import {
+  AppState,
+  AppStatus,
+  OutletContextType,
+} from "../../../unified/src/types";
 import TopBar from "./TopBar";
+import { LucideLayoutDashboard } from "lucide-react";
 
 const MainContainer = styled(Box)({
   display: "flex",
@@ -67,6 +73,25 @@ const Layout = () => {
     >
       <CssBaseline />
       <TopBar open={open} setOpen={setOpen} setAppStatus={setAppStatus} />
+      <SidebarNav
+        open={open}
+        setOpen={setOpen}
+        navigation={[
+          {
+            name: "test",
+            navItems: [
+              {
+                label: "Dashboard",
+                icon: <LucideLayoutDashboard />,
+                linkProps: {
+                  to: "/",
+                  component: NavLink,
+                },
+              },
+            ],
+          },
+        ]}
+      />
       {/* <Navbar
         logo="theme"
         containerWidth={false}
