@@ -19,6 +19,7 @@ import { NavbarSessionSelector } from "../../../unified/src/components/NavbarSes
 import { apolloClientUlims } from "../../ApolloClient";
 import { Dispatch } from "react";
 import { AppStatus } from "../../../unified/src/types";
+import { topBarHeight } from "./layoutConstants";
 
 const TopBar = ({
   open,
@@ -40,7 +41,7 @@ const TopBar = ({
         top: 0,
         left: 0,
         right: 0,
-        height: 50,
+        height: topBarHeight,
         zIndex: (theme: Theme) => theme.zIndex.drawer + 1,
         borderBottom: (theme: Theme) =>
           `1px solid ${theme.palette.border.subtle}`,
