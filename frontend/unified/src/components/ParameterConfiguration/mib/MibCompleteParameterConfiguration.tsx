@@ -58,7 +58,7 @@ export const MibCompleteParameterConfiguration = ({
   };
 
   //check whether the By known shape option has been chosen
-  const roxColComponent = mibMethods[mibIndex] == "By known shape";
+  const roxColComponent = mibMethods[mibIndex] === "By known shape";
 
   return (
     <>
@@ -106,7 +106,7 @@ export const MibCompleteParameterConfiguration = ({
             size="small"
             onChange={(e) => setNavBinning(Number(e.target.value))}
           />
-          {roxColComponent ? (
+          {roxColComponent && (
             <>
               <TextField
                 label="Dimension in x (row)"
@@ -123,8 +123,6 @@ export const MibCompleteParameterConfiguration = ({
                 onChange={(e) => setDimY(Number(e.target.value))}
               />
             </>
-          ) : (
-            <></>
           )}
         </Stack>
       </Card>
