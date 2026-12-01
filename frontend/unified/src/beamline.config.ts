@@ -12,7 +12,8 @@ import { ScanNodeRaw, ScanNodeProcessed, DataCardVariant } from "./types";
  * Adding support for a new schema
  *  1. Create a new entry under BEAMLINE_CONFIG
  *    - See the existing entries for how this is done
- *  2. That's it! The rest of the UI doesn't need to know about the change.
+ *  2. Run the `beamline.config.test.ts` test to ensure all fields referenced are valid.
+ *  3. That's it! The rest of the UI doesn't need to know about the change.
  *
  * Data flow:
  *  1. Get `InstrumentSessionQuery` result from Apollo
@@ -70,7 +71,7 @@ type MetadataPair = {
  * @returns {v is MetadataPair} true if MetadataPair, false otherwise
  */
 export function isMetadataPair(v: MetadataPair | string): v is MetadataPair {
-  return (v as MetadataPair).title != undefined;
+  return (v as MetadataPair).title !== undefined;
 }
 
 /**
@@ -314,7 +315,7 @@ export function getFieldString(
  *
  * Note that:
  *  1. Each beamline can have multiple schema
- *  2. Every field referenced under `BEAMLINE_CONFIG.ui` *must* be present under `BEAMLINECONFIG.fields`
+ *  2. Every field referenced under `BEAMLINE_CONFIG.ui` *must* be present under `BEAMLINE_CONFIG.fields`
  *     There is a test at `unified/tests/beamline.config.test.ts` that checks this
  *  3. If a new schema is created, or an existing one is modified, then a new entry should be made here
  *  4. If support for an old schema is dropped, it should be removed from this array
