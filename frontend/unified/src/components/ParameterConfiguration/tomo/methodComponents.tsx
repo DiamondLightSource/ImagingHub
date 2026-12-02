@@ -560,7 +560,7 @@ export const Sino360To180ParameterConfiguration: React.FC<
             setParameters({ ...parameters, side: e.target.value })
           }
         >
-          {centering360SideParameterValues.map((value) => (
+          {sino360To180SideParameterValues.map((value) => (
             <MenuItem key={value} value={value}>
               {value}
             </MenuItem>
