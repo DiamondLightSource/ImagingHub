@@ -67,7 +67,7 @@ const Layout = () => {
                 label: "Dashboard",
                 icon: <LucideLayoutDashboard />,
                 linkProps: {
-                  to: "dashboard",
+                  to: "/dashboard",
                   component: NavLink,
                 },
               },
@@ -75,7 +75,7 @@ const Layout = () => {
                 label: "Post Processing",
                 icon: <Cog />,
                 linkProps: {
-                  to: "post-processing",
+                  to: "/post-processing",
                   component: NavLink,
                 },
               },
@@ -83,7 +83,7 @@ const Layout = () => {
                 label: "Tomography",
                 icon: <Cog />,
                 linkProps: {
-                  to: "tomography",
+                  to: "/tomography",
                   component: NavLink,
                 },
               },
@@ -91,7 +91,7 @@ const Layout = () => {
                 label: "I14",
                 icon: <Cog />,
                 linkProps: {
-                  to: "i14",
+                  to: "/i14",
                   component: NavLink,
                 },
               },
@@ -99,7 +99,7 @@ const Layout = () => {
                 label: "ePSIC",
                 icon: <Cog />,
                 linkProps: {
-                  to: "epsic",
+                  to: "/epsic",
                   component: NavLink,
                 },
               },
