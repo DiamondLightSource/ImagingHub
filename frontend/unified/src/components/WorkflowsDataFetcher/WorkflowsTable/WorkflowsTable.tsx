@@ -12,11 +12,13 @@ const WorkflowsTable = ({
   selectedWorkflowId,
   setSelectedWorkflowId,
   setSelectedWorkflowName,
+  scanNumber,
 }: {
   visit: Visit;
   selectedWorkflowId: string | null;
   setSelectedWorkflowId: (_: string | null) => void;
   setSelectedWorkflowName: (_: string | null) => void;
+  scanNumber: number | null;
 }) => {
   const {
     cursor,
