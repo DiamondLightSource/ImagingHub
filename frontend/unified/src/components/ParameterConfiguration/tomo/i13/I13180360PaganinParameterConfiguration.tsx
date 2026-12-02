@@ -30,6 +30,7 @@ import {
 import {
   DEFAULT_CENTERING_180_AUTO_PARAMETER_VALUES,
   DEFAULT_CENTERING_180_FIXED_PARAMETER_VALUES,
+  DEFAULT_CENTERING_360_AUTO_PARAMETER_VALUES,
   I13180360PipelineConfigurationComponentProps,
 } from "./I13180360ParameterConfiguration";
 import { generateDistortionCorrectionCoefficientsFilepath } from "./utils";
@@ -700,8 +701,11 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
                       centeringMode: CenteringMode.Auto,
                       paganinMode: config.degreesConfig.paganinMode,
                       parameters: {
-                        ...config.degreesConfig.parameters,
-                        centering: DEFAULT_CENTERING_180_AUTO_PARAMETER_VALUES,
+                        paganin: config.degreesConfig.parameters.paganin,
+                        centering:
+                          config.degreesType === CenteringMethodType[180]
+                            ? DEFAULT_CENTERING_180_AUTO_PARAMETER_VALUES
+                            : DEFAULT_CENTERING_360_AUTO_PARAMETER_VALUES,
                       },
                     },
                   });

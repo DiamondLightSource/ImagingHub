@@ -200,7 +200,11 @@ export const I13180360PipelineConfigurationComponent: React.FC<
                 ) {
                   params = {
                     paganin: DEFAULT_PAGANIN_180_FIXED_PARAMETER_VALUES,
-                    centering: DEFAULT_CENTERING_180_AUTO_PARAMETER_VALUES,
+                    centering:
+                      pipelineParameterConfig.pipelineConfig.degreesType ===
+                      CenteringMethodType[180]
+                        ? DEFAULT_CENTERING_180_AUTO_PARAMETER_VALUES
+                        : DEFAULT_CENTERING_360_AUTO_PARAMETER_VALUES,
                   };
                 } else if (
                   pipelineParameterConfig.pipelineConfig.degreesConfig
