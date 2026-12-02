@@ -19,6 +19,7 @@ import {
   DEFAULT_PAGANIN_180_FIXED_PARAMETER_VALUES,
   I13180360PaganinPipelineParameterConfig,
   I13180360PaganinPipelineConfigurationComponent,
+  DEFAULT_SINO_360_TO_180_PARAMETER_VALUES,
 } from "./I13180360PaganinParameterConfiguration";
 import { CenteringMethodType } from "../methodComponents.tsx";
 
@@ -215,6 +216,14 @@ export const I13180360PipelineConfigurationComponent: React.FC<
                     paganin: DEFAULT_PAGANIN_180_FIXED_PARAMETER_VALUES,
                     recon: DEFAULT_CENTERING_180_FIXED_PARAMETER_VALUES,
                   };
+
+                  if (
+                    pipelineParameterConfig.pipelineConfig.degreesType ===
+                    CenteringMethodType[360]
+                  ) {
+                    params["stitching"] =
+                      DEFAULT_SINO_360_TO_180_PARAMETER_VALUES;
+                  }
                 }
                 setPipelineParameterConfig({
                   pipelineType: PipelineType.Paganin,

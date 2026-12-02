@@ -87,7 +87,7 @@ export const DEFAULT_PAGANIN_180_SWEEP_PARAMETER_VALUES = {
   energy: 27.0,
 };
 
-const DEFAULT_SINO_360_TO_180_PARAMETER_VALUES: {
+export const DEFAULT_SINO_360_TO_180_PARAMETER_VALUES: {
   overlap: number;
   side: "left" | "right";
 } = { overlap: 50, side: "left" };
