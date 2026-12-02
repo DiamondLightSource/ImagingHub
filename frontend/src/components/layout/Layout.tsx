@@ -1,8 +1,7 @@
 import React, { useState } from "react";
-import { Outlet, useOutletContext } from "react-router-dom";
-import { Box, CssBaseline, styled, Alert } from "@mui/material";
+import { NavLink, Outlet, useOutletContext } from "react-router-dom";
+import { Box, CssBaseline, styled, Alert, GlobalStyles } from "@mui/material";
 import {
-  NavLink,
   useAuth,
   ProgressDelayed,
   SidebarNav,
@@ -55,7 +54,14 @@ const Layout = () => {
 
   return (
     <Box sx={{ display: "flex", height: "100%" }}>
-      <CssBaseline />
+      {/* <CssBaseline /> */}
+      <GlobalStyles
+        styles={{
+          html: { height: "100%" },
+          body: { height: "100%" },
+          "#root": { height: "100%" },
+        }}
+      />
       <TopBar open={open} setOpen={setOpen} setAppStatus={setAppStatus} />
       <SidebarNav
         open={open}
