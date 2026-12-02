@@ -1,5 +1,5 @@
 import React, { ReactNode } from "react";
-import { useOutletContextTyped } from "../../src/Layout";
+import { useOutletContextTyped } from "../../src/components/layout/Layout";
 
 import { Alert, Box } from "@mui/material";
 

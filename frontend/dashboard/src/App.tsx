@@ -33,31 +33,29 @@ const AppCard = ({ name, desc, linkTarget }: AppCardProps) => {
 
 const Dashboard: React.FC = () => {
   return (
-    <>
-      <Container>
-        <Typography fontSize={30} display="flex" justifyContent="center">
-          ImagingHub
-        </Typography>
-        <Grid display="flex">
-          <AppCard
-            name="Post Processing"
-            desc="Imaging data post-processing"
-            linkTarget="post-processing"
-          />
-          <AppCard
-            name="Tomography"
-            desc="Web app for HTTomo"
-            linkTarget="tomography"
-          />
-          <AppCard name="I14" desc="I14 workflow submission" linkTarget="i14" />
-          <AppCard
-            name="ePSIC"
-            desc="ePSIC workflow submission"
-            linkTarget="ePSIC"
-          />
-        </Grid>
-      </Container>
-    </>
+    <Container sx={{ mt: 3 }}>
+      <Typography fontSize={30} display="flex" justifyContent="center">
+        ImagingHub
+      </Typography>
+      <Grid display="flex">
+        <AppCard
+          name="Post Processing"
+          desc="Imaging data post-processing"
+          linkTarget="post-processing"
+        />
+        <AppCard
+          name="Tomography"
+          desc="Web app for HTTomo"
+          linkTarget="tomography"
+        />
+        <AppCard name="I14" desc="I14 workflow submission" linkTarget="i14" />
+        <AppCard
+          name="ePSIC"
+          desc="ePSIC workflow submission"
+          linkTarget="ePSIC"
+        />
+      </Grid>
+    </Container>
   );
 };
 
