@@ -552,6 +552,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
                   setConfig({
                     degreesType: CenteringMethodType[360],
                     degreesConfig: {
+                      paganinMode: config.degreesConfig.paganinMode,
                       centeringMode: CenteringMode.Auto,
                       parameters: {
                         ...config.degreesConfig.parameters,
@@ -578,6 +579,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
                       setConfig({
                         degreesType: CenteringMethodType[360],
                         degreesConfig: {
+                          paganinMode: config.degreesConfig.paganinMode,
                           centeringMode: CenteringMode.Fixed,
                           parameters: {
                             ...config.degreesConfig.parameters,
@@ -606,6 +608,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
                       setConfig({
                         degreesType: CenteringMethodType[360],
                         degreesConfig: {
+                          paganinMode: config.degreesConfig.paganinMode,
                           centeringMode: CenteringMode.Fixed,
                           parameters: {
                             ...config.degreesConfig.parameters,
