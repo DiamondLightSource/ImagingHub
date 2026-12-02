@@ -550,7 +550,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
                 if (newValue) {
                   if (newValue === "Fixed") {
                     setConfig({
-                      degreesType: CenteringMethodType[180],
+                      degreesType: config.degreesType,
                       degreesConfig: {
                         centeringMode: config.degreesConfig.centeringMode,
                         paganinMode: PaganinMode.Fixed,
@@ -562,7 +562,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
                     });
                   } else {
                     setConfig({
-                      degreesType: CenteringMethodType[180],
+                      degreesType: config.degreesType,
                       degreesConfig: {
                         centeringMode: config.degreesConfig.centeringMode,
                         paganinMode: PaganinMode.Sweep,
@@ -616,7 +616,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
               if (newValue) {
                 if (newValue === "Auto") {
                   setConfig({
-                    degreesType: CenteringMethodType[180],
+                    degreesType: config.degreesType,
                     degreesConfig: {
                       centeringMode: CenteringMode.Auto,
                       paganinMode: config.degreesConfig.paganinMode,
@@ -628,7 +628,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
                   });
                 } else {
                   setConfig({
-                    degreesType: CenteringMethodType[180],
+                    degreesType: config.degreesType,
                     degreesConfig: {
                       centeringMode: CenteringMode.Fixed,
                       paganinMode: config.degreesConfig.paganinMode,
