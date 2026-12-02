@@ -321,77 +321,9 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
     return pipeline;
   };
 
-  useEffect(() => {
-    setParameters(generatePipeline());
-  }, [magnification, config]);
-
-  return (
-    <>
-      <Card
-        variant="outlined"
-        sx={{
-          mb: 2,
-          p: 2,
-          border: "1px solid #89987880",
-          borderRadius: "4px",
-        }}
-      >
-        <Stack
-          direction="row"
-          spacing={2}
-          display="flex"
-          alignItems="center"
-          marginBottom={1}
-        >
-          <Stack direction="row" spacing={2} display="flex" alignItems="center">
-            <Typography>Paganin filter</Typography>
-            <ToggleButtonGroup
-              exclusive
-              value={config.degreesConfig.paganinMode}
-              aria-label="i13-180-paganin-centering-mode-toggle"
-              onChange={(
-                _: React.MouseEvent<HTMLElement>,
-                newValue: string | null
-              ) => {
-                if (newValue) {
-                  if (newValue === "Fixed") {
-                    setConfig({
-                      degreesType: CenteringMethodType[180],
-                      degreesConfig: {
-                        centeringMode: config.degreesConfig.centeringMode,
-                        paganinMode: PaganinMode.Fixed,
-                        parameters: {
-                          ...config.degreesConfig.parameters,
-                          paganin: DEFAULT_PAGANIN_180_FIXED_PARAMETER_VALUES,
-                        },
-                      },
-                    });
-                  } else {
-                    setConfig({
-                      degreesType: CenteringMethodType[180],
-                      degreesConfig: {
-                        centeringMode: config.degreesConfig.centeringMode,
-                        paganinMode: PaganinMode.Sweep,
-                        parameters: {
-                          ...config.degreesConfig.parameters,
-                          // TODO: deduplicate this information that is hardcoded elsewhere
-                          loader: { start: 589, stop: 599 },
-                          paganin: DEFAULT_PAGANIN_180_SWEEP_PARAMETER_VALUES,
-                        },
-                      },
-                    });
-                  }
-                }
-              }}
-            >
-              {Object.keys(PaganinMode).map((val) => (
-                <ToggleButton key={val} value={val}>
-                  {val}
-                </ToggleButton>
-              ))}
-            </ToggleButtonGroup>
-          </Stack>
-        </Stack>
+  const displayPaganinParameterConfigurator = () => {
+    return (
+      <>
         {config.degreesConfig.paganinMode === PaganinMode.Sweep && (
           <>
             <Stack
@@ -524,6 +456,137 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
             }
           />
         </Stack>
+      </>
+    );
+  };
+
+  const displayCenteringParameterConfigurator = () => {
+    switch (config.degreesType) {
+      case CenteringMethodType[180]:
+        return (
+          <>
+            {config.degreesConfig.centeringMode === CenteringMode.Auto && (
+              <Centering180ParameterConfiguration
+                parameters={config.degreesConfig.parameters.centering}
+                setParameters={(params) =>
+                  setConfig({
+                    degreesType: CenteringMethodType[180],
+                    degreesConfig: {
+                      centeringMode: CenteringMode.Auto,
+                      paganinMode: config.degreesConfig.paganinMode,
+                      parameters: {
+                        ...config.degreesConfig.parameters,
+                        centering: params,
+                      },
+                    },
+                  })
+                }
+              />
+            )}
+
+            {config.degreesConfig.centeringMode === CenteringMode.Fixed && (
+              <TextField
+                variant="outlined"
+                size="small"
+                value={config.degreesConfig.parameters.recon.center}
+                label="centre of rotation"
+                type="number"
+                onChange={(e) =>
+                  setConfig({
+                    degreesType: CenteringMethodType[180],
+                    degreesConfig: {
+                      paganinMode: config.degreesConfig.paganinMode,
+                      centeringMode: CenteringMode.Fixed,
+                      parameters: {
+                        ...config.degreesConfig.parameters,
+                        recon: {
+                          center: Number(e.target.value),
+                        },
+                      },
+                    },
+                  })
+                }
+              />
+            )}
+          </>
+        );
+      case CenteringMethodType[360]:
+      // TODO
+    }
+  };
+
+  useEffect(() => {
+    setParameters(generatePipeline());
+  }, [magnification, config]);
+
+  return (
+    <>
+      <Card
+        variant="outlined"
+        sx={{
+          mb: 2,
+          p: 2,
+          border: "1px solid #89987880",
+          borderRadius: "4px",
+        }}
+      >
+        <Stack
+          direction="row"
+          spacing={2}
+          display="flex"
+          alignItems="center"
+          marginBottom={1}
+        >
+          <Stack direction="row" spacing={2} display="flex" alignItems="center">
+            <Typography>Paganin filter</Typography>
+            <ToggleButtonGroup
+              exclusive
+              value={config.degreesConfig.paganinMode}
+              aria-label="i13-180-paganin-centering-mode-toggle"
+              onChange={(
+                _: React.MouseEvent<HTMLElement>,
+                newValue: string | null
+              ) => {
+                if (newValue) {
+                  if (newValue === "Fixed") {
+                    setConfig({
+                      degreesType: CenteringMethodType[180],
+                      degreesConfig: {
+                        centeringMode: config.degreesConfig.centeringMode,
+                        paganinMode: PaganinMode.Fixed,
+                        parameters: {
+                          ...config.degreesConfig.parameters,
+                          paganin: DEFAULT_PAGANIN_180_FIXED_PARAMETER_VALUES,
+                        },
+                      },
+                    });
+                  } else {
+                    setConfig({
+                      degreesType: CenteringMethodType[180],
+                      degreesConfig: {
+                        centeringMode: config.degreesConfig.centeringMode,
+                        paganinMode: PaganinMode.Sweep,
+                        parameters: {
+                          ...config.degreesConfig.parameters,
+                          // TODO: deduplicate this information that is hardcoded elsewhere
+                          loader: { start: 589, stop: 599 },
+                          paganin: DEFAULT_PAGANIN_180_SWEEP_PARAMETER_VALUES,
+                        },
+                      },
+                    });
+                  }
+                }
+              }}
+            >
+              {Object.keys(PaganinMode).map((val) => (
+                <ToggleButton key={val} value={val}>
+                  {val}
+                </ToggleButton>
+              ))}
+            </ToggleButtonGroup>
+          </Stack>
+        </Stack>
+        {displayPaganinParameterConfigurator()}
       </Card>
       <Card
         variant="outlined"
@@ -588,49 +651,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
               ))}
           </ToggleButtonGroup>
         </Stack>
-        {config.degreesConfig.centeringMode === CenteringMode.Auto && (
-          <Centering180ParameterConfiguration
-            parameters={config.degreesConfig.parameters.centering}
-            setParameters={(params) =>
-              setConfig({
-                degreesType: CenteringMethodType[180],
-                degreesConfig: {
-                  centeringMode: CenteringMode.Auto,
-                  paganinMode: config.degreesConfig.paganinMode,
-                  parameters: {
-                    ...config.degreesConfig.parameters,
-                    centering: params,
-                  },
-                },
-              })
-            }
-          />
-        )}
-
-        {config.degreesConfig.centeringMode === CenteringMode.Fixed && (
-          <TextField
-            variant="outlined"
-            size="small"
-            value={config.degreesConfig.parameters.recon.center}
-            label="centre of rotation"
-            type="number"
-            onChange={(e) =>
-              setConfig({
-                degreesType: CenteringMethodType[180],
-                degreesConfig: {
-                  paganinMode: config.degreesConfig.paganinMode,
-                  centeringMode: CenteringMode.Fixed,
-                  parameters: {
-                    ...config.degreesConfig.parameters,
-                    recon: {
-                      center: Number(e.target.value),
-                    },
-                  },
-                },
-              })
-            }
-          />
-        )}
+        {displayCenteringParameterConfigurator()}
       </Card>
     </>
   );
