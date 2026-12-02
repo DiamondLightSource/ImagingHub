@@ -87,6 +87,11 @@ export const DEFAULT_PAGANIN_180_SWEEP_PARAMETER_VALUES = {
   energy: 27.0,
 };
 
+const DEFAULT_SINO_360_TO_180_PARAMETER_VALUES: {
+  overlap: number;
+  side: "left" | "right";
+} = { overlap: 50, side: "left" };
+
 type I13360PaganinPipelineParameterConfig =
   | {
       paganinMode: typeof PaganinMode.Fixed;
@@ -716,7 +721,8 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
                       centeringMode: CenteringMode.Fixed,
                       paganinMode: config.degreesConfig.paganinMode,
                       parameters: {
-                        ...config.degreesConfig.parameters,
+                        stitching: DEFAULT_SINO_360_TO_180_PARAMETER_VALUES,
+                        paganin: config.degreesConfig.parameters.paganin,
                         recon: DEFAULT_CENTERING_180_FIXED_PARAMETER_VALUES,
                       },
                     },
