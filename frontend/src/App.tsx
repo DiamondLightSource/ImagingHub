@@ -1,4 +1,4 @@
-import { Route, BrowserRouter, Routes } from "react-router-dom";
+import { Route, BrowserRouter, Routes, Navigate } from "react-router-dom";
 import { default as TomographyApp } from "../tomography/src/App";
 import { App as I14App } from "../i14/src/App";
 import { App as EpsicApp } from "../ePSIC/src/App";
@@ -14,7 +14,8 @@ const App: React.FC = () => {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Layout />}>
-          <Route index element={<Dashboard />} />
+          <Route index={true} element={<Navigate to="/dashboard" replace />} />
+          <Route path="dashboard/*" element={<Dashboard />} />
           <Route path="tomography/*" element={<TomographyApp />} />
           <Route path="i14/*" element={<I14App />} />
           <Route path="ePSIC/*" element={<EpsicApp />} />
