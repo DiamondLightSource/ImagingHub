@@ -173,7 +173,7 @@ export const Centering180ParameterConfiguration: React.FC<
   );
 };
 
-const centering360SideParameterValues = ["auto", "left", "right"] as const;
+const centering360SideParameterValues = ["null", "left", "right"] as const;
 
 export type Centering360Parameters = {
   side: (typeof centering360SideParameterValues)[number];

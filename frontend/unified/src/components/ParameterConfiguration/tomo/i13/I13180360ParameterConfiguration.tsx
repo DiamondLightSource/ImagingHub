@@ -52,14 +52,14 @@ export const DEFAULT_CENTERING_180_SWEEP_PARAMETER_VALUES = {
 export const DEFAULT_CENTERING_360_FIXED_PARAMETER_VALUES = {
   stitching: {
     overlap: 50,
-    side: "auto",
+    side: "left",
   },
   center: 1280,
 };
 
 export const DEFAULT_CENTERING_360_AUTO_PARAMETER_VALUES = {
   winWidth: 50,
-  side: "auto",
+  side: "null",
 };
 
 export const DEFAULT_CENTERING_360_SWEEP_PARAMETER_VALUES = {
@@ -69,7 +69,7 @@ export const DEFAULT_CENTERING_360_SWEEP_PARAMETER_VALUES = {
   },
   stitching: {
     overlap: 50,
-    side: "auto",
+    side: "left",
   },
   center: {
     start: 1180,
