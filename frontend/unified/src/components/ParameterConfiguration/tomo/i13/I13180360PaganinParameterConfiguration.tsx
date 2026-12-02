@@ -11,7 +11,9 @@ import {
   Centering180ParameterConfiguration,
   Centering180Parameters,
   Centering360Parameters,
+  Centering360ParameterConfiguration,
   CenteringMethodType,
+  Sino360To180ParameterConfiguration,
   I13PaganinFilterParameters,
   LoaderParameterConfiguration,
   MinimalLoaderPreviewParameters,
@@ -511,7 +513,84 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
           </>
         );
       case CenteringMethodType[360]:
-      // TODO
+        switch (config.degreesConfig.centeringMode) {
+          case "Auto":
+            return (
+              <Centering360ParameterConfiguration
+                parameters={config.degreesConfig.parameters.centering}
+                setParameters={(params) => {
+                  setConfig({
+                    degreesType: CenteringMethodType[360],
+                    degreesConfig: {
+                      centeringMode: CenteringMode.Auto,
+                      parameters: {
+                        ...config.degreesConfig.parameters,
+                        centering: params,
+                      },
+                    },
+                  });
+                }}
+              />
+            );
+          case "Fixed":
+            return (
+              <>
+                <Stack
+                  direction="row"
+                  spacing={1}
+                  paddingTop={1}
+                  alignItems="center"
+                >
+                  <Typography>Stitching</Typography>
+                  <Sino360To180ParameterConfiguration
+                    parameters={config.degreesConfig.parameters.stitching}
+                    setParameters={(params) =>
+                      setConfig({
+                        degreesType: CenteringMethodType[360],
+                        degreesConfig: {
+                          centeringMode: CenteringMode.Fixed,
+                          parameters: {
+                            ...config.degreesConfig.parameters,
+                            stitching: params,
+                          },
+                        },
+                      })
+                    }
+                  />
+                </Stack>
+                <Stack
+                  direction="row"
+                  spacing={1}
+                  paddingTop={1}
+                  alignItems="center"
+                >
+                  <Typography>Recon</Typography>
+                  <TextField
+                    variant="outlined"
+                    size="small"
+                    value={config.degreesConfig.parameters.recon.center}
+                    label="centre of rotation"
+                    type="number"
+                    sx={{ marginTop: 1 }}
+                    onChange={(e) =>
+                      setConfig({
+                        degreesType: CenteringMethodType[360],
+                        degreesConfig: {
+                          centeringMode: CenteringMode.Fixed,
+                          parameters: {
+                            ...config.degreesConfig.parameters,
+                            recon: {
+                              center: Number(e.target.value),
+                            },
+                          },
+                        },
+                      })
+                    }
+                  />
+                </Stack>
+              </>
+            );
+        }
     }
   };
 
