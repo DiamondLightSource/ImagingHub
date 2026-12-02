@@ -369,7 +369,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
                 parameters={config.degreesConfig.parameters.loader}
                 setParameters={(params) => {
                   setConfig({
-                    degreesType: CenteringMethodType[180],
+                    degreesType: config.degreesType,
                     degreesConfig: {
                       centeringMode: config.degreesConfig.centeringMode,
                       paganinMode: PaganinMode.Sweep,
@@ -395,7 +395,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
                 }
                 setParameters={(sweepParams) => {
                   setConfig({
-                    degreesType: CenteringMethodType[180],
+                    degreesType: config.degreesType,
                     degreesConfig: {
                       centeringMode: config.degreesConfig.centeringMode,
                       paganinMode: PaganinMode.Sweep,
@@ -424,7 +424,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
             sx={{ marginBottom: 1 }}
             onChange={(e) =>
               setConfig({
-                degreesType: CenteringMethodType[180],
+                degreesType: config.degreesType,
                 degreesConfig: {
                   centeringMode: config.degreesConfig.centeringMode,
                   paganinMode: PaganinMode.Fixed,
@@ -449,7 +449,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
             type="number"
             onChange={(e) =>
               setConfig({
-                degreesType: CenteringMethodType[180],
+                degreesType: config.degreesType,
                 degreesConfig: {
                   centeringMode: config.degreesConfig.centeringMode,
                   paganinMode: config.degreesConfig.paganinMode,
@@ -472,7 +472,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
             type="number"
             onChange={(e) =>
               setConfig({
-                degreesType: CenteringMethodType[180],
+                degreesType: config.degreesType,
                 degreesConfig: {
                   centeringMode: config.degreesConfig.centeringMode,
                   paganinMode: config.degreesConfig.paganinMode,
