@@ -1,30 +1,19 @@
 import React, { useState } from "react";
+import { Outlet, useOutletContext } from "react-router-dom";
+import { Box, CssBaseline, styled, Alert } from "@mui/material";
 import {
-  Outlet,
-  NavLink as RouterNavLink,
-  useOutletContext,
-} from "react-router-dom";
-import { Box, CssBaseline, styled, Alert, Stack, Divider } from "@mui/material";
-import {
-  ColourSchemeButton,
-  Navbar,
   NavLink,
-  NavLinks,
-  User,
   useAuth,
   ProgressDelayed,
   SidebarNav,
 } from "@diamondlightsource/sci-react-ui";
-import { NavbarSessionSelector } from "../unified/src/components/NavbarSessionSelector";
-import { apolloClientUlims } from "./ApolloClient";
-import { ApolloProvider } from "@apollo/client/react";
 import {
   AppState,
   AppStatus,
   OutletContextType,
 } from "../../../unified/src/types";
 import TopBar from "./TopBar";
-import { LucideLayoutDashboard } from "lucide-react";
+import { Cog, LucideLayoutDashboard } from "lucide-react";
 import { topBarHeight } from "./layoutConstants";
 
 const MainContainer = styled(Box)({
@@ -73,13 +62,44 @@ const Layout = () => {
         setOpen={setOpen}
         navigation={[
           {
-            name: "test",
             navItems: [
               {
                 label: "Dashboard",
                 icon: <LucideLayoutDashboard />,
                 linkProps: {
-                  to: "/",
+                  to: "dashboard",
+                  component: NavLink,
+                },
+              },
+              {
+                label: "Post Processing",
+                icon: <Cog />,
+                linkProps: {
+                  to: "post-processing",
+                  component: NavLink,
+                },
+              },
+              {
+                label: "Tomography",
+                icon: <Cog />,
+                linkProps: {
+                  to: "tomography",
+                  component: NavLink,
+                },
+              },
+              {
+                label: "I14",
+                icon: <Cog />,
+                linkProps: {
+                  to: "i14",
+                  component: NavLink,
+                },
+              },
+              {
+                label: "ePSIC",
+                icon: <Cog />,
+                linkProps: {
+                  to: "epsic",
                   component: NavLink,
                 },
               },
@@ -87,48 +107,6 @@ const Layout = () => {
           },
         ]}
       />
-      {/* <Navbar
-        logo="theme"
-        containerWidth={false}
-        position="sticky"
-        leftSlot={
-          <Stack
-            direction="row"
-            alignItems="center"
-            spacing={2}
-            divider={<Divider orientation="vertical" flexItem />}
-          >
-            <NavLinks>
-              <NavLink to="/" linkComponent={RouterNavLink}>
-                Home
-              </NavLink>
-              <NavLink to="/post-processing" linkComponent={RouterNavLink}>
-                Post Processing
-              </NavLink>
-              <NavLink to="/tomography" linkComponent={RouterNavLink}>
-                Tomography
-              </NavLink>
-              <NavLink to="/i14" linkComponent={RouterNavLink}>
-                I14
-              </NavLink>
-              <NavLink to="/ePSIC" linkComponent={RouterNavLink}>
-                ePSIC
-              </NavLink>
-            </NavLinks>
-
-            <ApolloProvider client={apolloClientUlims}>
-              <NavbarSessionSelector setAppStatus={setAppStatus} />
-            </ApolloProvider>
-          </Stack>
-        }
-        rightSlot={
-          <>
-            <User color="white" auth={auth} />
-            <ColourSchemeButton />
-          </>
-        }
-        sx={{ zIndex: (theme) => theme.zIndex.drawer + 1 }}
-      /> */}
       <MainContainer>
         <Box height={topBarHeight} flexShrink={0} />
         <Outlet context={ctx satisfies OutletContextType} />
