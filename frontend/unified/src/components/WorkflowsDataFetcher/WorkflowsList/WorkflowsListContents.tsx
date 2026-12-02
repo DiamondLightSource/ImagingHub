@@ -67,6 +67,8 @@ export const WorkflowsListContents: React.FC<WorkflowsListContentsProps> = ({
       </Stack>
       <Box display="inline-flex" width="100%" justifyContent="center">
         <Pagination
+          variant="outlined"
+          color="primary"
           count={totalPages}
           page={currentPage}
           onChange={(_, page) =>
