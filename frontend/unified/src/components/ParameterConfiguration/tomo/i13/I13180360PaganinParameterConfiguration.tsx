@@ -733,6 +733,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
                       centeringMode: CenteringMode.Auto,
                       paganinMode: config.degreesConfig.paganinMode,
                       parameters: {
+                        ...config.degreesConfig.parameters,
                         paganin: config.degreesConfig.parameters.paganin,
                         centering:
                           config.degreesType === CenteringMethodType[180]
@@ -748,6 +749,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
                       centeringMode: CenteringMode.Fixed,
                       paganinMode: config.degreesConfig.paganinMode,
                       parameters: {
+                        ...config.degreesConfig.parameters,
                         stitching: DEFAULT_SINO_360_TO_180_PARAMETER_VALUES,
                         paganin: config.degreesConfig.parameters.paganin,
                         recon: DEFAULT_CENTERING_180_FIXED_PARAMETER_VALUES,
