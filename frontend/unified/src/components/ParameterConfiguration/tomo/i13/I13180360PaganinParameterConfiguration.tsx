@@ -224,7 +224,47 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
         });
       }
     } else {
-      // TODO: handle 360 case
+      const sino360To180Method = {
+        method: "sino_360_to_180",
+        module_path: "httomolibgpu.misc.morph",
+        parameters: {
+          overlap: "${{centering.side_outputs.overlap}}",
+          side: "${{centering.side_outputs.side}}",
+        },
+      };
+
+      if (config.degreesConfig.centeringMode === CenteringMode.Auto) {
+        pipeline.push(
+          {
+            method: "find_center_360",
+            module_path: "httomolibgpu.recon.rotation",
+            parameters: {
+              ind: "mid",
+              win_width: config.degreesConfig.parameters.centering.winWidth,
+              side: config.degreesConfig.parameters.centering.side,
+              denoise: true,
+              norm: false,
+              use_overlap: false,
+            },
+            id: "centering",
+            side_outputs: {
+              cor: "centre_of_rotation",
+              overlap: "overlap",
+              side: "side",
+              overlap_position: "overlap_position",
+            },
+          },
+          sino360To180Method
+        );
+      } else if (config.degreesConfig.centeringMode === CenteringMode.Fixed) {
+        pipeline.push({
+          ...sino360To180Method,
+          parameters: {
+            overlap: config.degreesConfig.parameters.stitching.overlap,
+            side: config.degreesConfig.parameters.stitching.side,
+          },
+        });
+      }
     }
 
     pipeline.push(
@@ -266,64 +306,48 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
       };
     };
 
-    if (config.degreesType === CenteringMethodType[180]) {
-      if (config.degreesConfig.centeringMode === CenteringMode.Auto) {
-        pipeline.push(
-          generateReconMethod("${{centering.side_outputs.centre_of_rotation}}")
-        );
-      } else if (config.degreesConfig.centeringMode === CenteringMode.Sweep) {
-        pipeline.push(
-          generateReconMethod({
-            start: config.degreesConfig.parameters.center.start,
-            stop: config.degreesConfig.parameters.center.stop,
-            step: config.degreesConfig.parameters.center.step,
-          })
-        );
-      } else {
-        pipeline.push(
-          generateReconMethod(config.degreesConfig.parameters.center)
-        );
-      }
-    } else {
-      // TODO: handle 360 case
+    if (config.degreesConfig.centeringMode === CenteringMode.Auto) {
+      pipeline.push(
+        generateReconMethod("${{centering.side_outputs.centre_of_rotation}}")
+      );
+    } else if (config.degreesConfig.centeringMode === CenteringMode.Fixed) {
+      pipeline.push(
+        generateReconMethod(config.degreesConfig.parameters.recon.center)
+      );
     }
 
-    if (config.degreesType === CenteringMethodType[180]) {
-      if (config.degreesConfig.paganinMode !== PaganinMode.Sweep) {
-        pipeline.push(
-          {
-            method: "calculate_stats",
-            module_path: "httomo.methods",
-            parameters: {},
-            id: "statistics",
-            side_outputs: {
-              glob_stats: "glob_stats",
-            },
+    if (config.degreesConfig.paganinMode !== PaganinMode.Sweep) {
+      pipeline.push(
+        {
+          method: "calculate_stats",
+          module_path: "httomo.methods",
+          parameters: {},
+          id: "statistics",
+          side_outputs: {
+            glob_stats: "glob_stats",
           },
-          {
-            method: "rescale_to_int",
-            module_path: "httomolib.misc.rescale",
-            parameters: {
-              perc_range_min: 1,
-              perc_range_max: 99,
-              bits: 16,
-              glob_stats: "${{statistics.side_outputs.glob_stats}}",
-            },
+        },
+        {
+          method: "rescale_to_int",
+          module_path: "httomolib.misc.rescale",
+          parameters: {
+            perc_range_min: 1,
+            perc_range_max: 99,
+            bits: 16,
+            glob_stats: "${{statistics.side_outputs.glob_stats}}",
           },
-          {
-            method: "save_to_images",
-            module_path: "httomolib.misc.images",
-            parameters: {
-              subfolder_name: "images",
-              axis: "auto",
-              file_format: "tif",
-              asynchronous: true,
-            },
-          }
-        );
-      }
-    } else {
-      // TODO: handle 360 case
+        },
+        {
+          method: "save_to_images",
+          module_path: "httomolib.misc.images",
+          parameters: {
+            subfolder_name: "images",
+            axis: "auto",
+            file_format: "tif",
+            asynchronous: true,
+          },
+        }
+      );
     }
 
     return pipeline;
