@@ -1,5 +1,5 @@
-import { Box, IconButton, TableCell, Tooltip, Typography } from "@mui/material";
-import { Eye, Link2 } from "lucide-react";
+import { Box, TableCell, Typography } from "@mui/material";
+import { Eye } from "lucide-react";
 import { useFragment } from "@apollo/client/react";
 import { Visit } from "@diamondlightsource/sci-react-ui";
 
@@ -8,6 +8,7 @@ import { WorkflowsTableRow } from "./WorkflowsTableRow";
 import { BASETABLEROW_FRAGMENT } from "../../../graphql/WorkflowDataFetcher/WorkflowsTable/BaseTableRowFragment";
 import { TableRowWrapperFragment } from "../../../graphql/WorkflowDataFetcher/WorkflowsTable/__generated__/TableRowWrapperFragment.generated";
 import { BaseTableRowFragment } from "../../../graphql/WorkflowDataFetcher/WorkflowsTable/__generated__/BaseTableRowFragment.generated";
+import WorkflowLink from "./../../../../../shared_components/WorkflowLink";
 
 const BaseTableRow = ({
   visit,
@@ -27,13 +28,6 @@ const BaseTableRow = ({
     fragmentName: "BaseTableRowFragment",
     from: queryData,
   });
-  const urlBase = import.meta.env.VITE_WORKFLOWS_GRAPHQL_HTTP_ENDPOINT.replace(
-    "/graphql",
-    ""
-  );
-  const currentVisit = `${visit.proposalCode}${visit.proposalNumber}-${visit.number}`;
-  const workflowURL = `${urlBase}/workflows/${currentVisit}/${data.id}`;
-
   return (
     <WorkflowsTableRow
       hover
@@ -81,16 +75,7 @@ const BaseTableRow = ({
       </TableCell>
       <TableCell></TableCell>
       <TableCell>
-        <Tooltip title="Link to workflow">
-          <IconButton
-            aria-label="Link to workflow"
-            href={workflowURL}
-            target="_blank" // Open in tab
-            onClick={(e) => e.stopPropagation()}
-          >
-            <Link2 />
-          </IconButton>
-        </Tooltip>
+        <WorkflowLink visit={visit} workflowId={data.id} />
       </TableCell>
     </WorkflowsTableRow>
   );
