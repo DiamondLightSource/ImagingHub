@@ -145,7 +145,7 @@ type NodeData = NonNullable<
   InstrumentSessionQuery["instrumentSessionByReference"]
 >["datasets"]["edges"][0]["node"];
 
-export type ScanNodeRaw = Omit<Omit<NodeData, "data">, "scanNumber"> & {
+export type ScanNodeRaw = Omit<NodeData, "data" | "scanNumber"> & {
   // Data is the main scan data returned by the graph
   data: { [key: string]: any };
 };
