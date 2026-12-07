@@ -33,7 +33,6 @@ export const I13ParameterConfiguration: React.FC<TemplateComponentProps> = ({
   visitDirpath,
   setParameters,
 }) => {
-  const [scanType, setScanType] = useState<ScanType>(ScanType[180]);
   const [outputFolder, setOutputFolder] = useState<string>("");
   const [config, setConfig] = useState<I13PipelineParameterConfig>({
     scanType: ScanType[180],
@@ -50,7 +49,10 @@ export const I13ParameterConfiguration: React.FC<TemplateComponentProps> = ({
   });
 
   const displayScanTypeConfigurationComponent = () => {
-    if (scanType === ScanType[180] || scanType === ScanType[360]) {
+    if (
+      config.scanType === ScanType[180] ||
+      config.scanType === ScanType[360]
+    ) {
       return (
         <I13180360PipelineConfigurationComponent
           visitDirpath={visitDirpath}
@@ -84,7 +86,7 @@ export const I13ParameterConfiguration: React.FC<TemplateComponentProps> = ({
         <Typography>Scan type</Typography>
         <ToggleButtonGroup
           exclusive
-          value={scanType}
+          value={config.scanType}
           aria-label="i13-scan-type-toggle"
           onChange={(
             _: React.MouseEvent<HTMLElement>,
@@ -92,7 +94,6 @@ export const I13ParameterConfiguration: React.FC<TemplateComponentProps> = ({
           ) => {
             if (newValue) {
               if (newValue === "180") {
-                setScanType(ScanType[180]);
                 setConfig({
                   scanType: ScanType[180],
                   scanConfig: {
@@ -107,7 +108,6 @@ export const I13ParameterConfiguration: React.FC<TemplateComponentProps> = ({
                   },
                 });
               } else if (newValue === "360") {
-                setScanType(ScanType[360]);
                 setConfig({
                   scanType: ScanType[360],
                   scanConfig: {
@@ -122,9 +122,11 @@ export const I13ParameterConfiguration: React.FC<TemplateComponentProps> = ({
                   },
                 });
               } else if (newValue === "Radiography") {
-                setScanType(ScanType.Radiography);
+                // TODO
+                setConfig({ scanType: ScanType.Radiography });
               } else {
-                setScanType(ScanType.TXM);
+                // TODO
+                setConfig({ scanType: ScanType.TXM });
               }
             }
           }}
