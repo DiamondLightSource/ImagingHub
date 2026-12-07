@@ -195,6 +195,7 @@ export const I13180360PipelineConfigurationComponent: React.FC<
                 });
               } else {
                 let params;
+                let centeringMode: CenteringMode;
                 if (
                   pipelineParameterConfig.pipelineConfig.degreesConfig
                     .centeringMode === CenteringMode.Auto
@@ -207,6 +208,7 @@ export const I13180360PipelineConfigurationComponent: React.FC<
                         ? DEFAULT_CENTERING_180_AUTO_PARAMETER_VALUES
                         : DEFAULT_CENTERING_360_AUTO_PARAMETER_VALUES,
                   };
+                  centeringMode = CenteringMode.Auto;
                 } else if (
                   pipelineParameterConfig.pipelineConfig.degreesConfig
                     .centeringMode === CenteringMode.Fixed
@@ -216,6 +218,7 @@ export const I13180360PipelineConfigurationComponent: React.FC<
                     paganin: DEFAULT_PAGANIN_180_FIXED_PARAMETER_VALUES,
                     recon: DEFAULT_CENTERING_180_FIXED_PARAMETER_VALUES,
                   };
+                  centeringMode = CenteringMode.Fixed;
 
                   if (
                     pipelineParameterConfig.pipelineConfig.degreesType ===
@@ -224,6 +227,19 @@ export const I13180360PipelineConfigurationComponent: React.FC<
                     params["stitching"] =
                       DEFAULT_SINO_360_TO_180_PARAMETER_VALUES;
                   }
+                } else {
+                  // There's no sweep mode for centering for the paganin pipeline type,
+                  // so in the case of being in the sweep centering mode and switching to the
+                  // paganin pipeline type, switch the centering mode to auto
+                  params = {
+                    paganin: DEFAULT_PAGANIN_180_FIXED_PARAMETER_VALUES,
+                    centering:
+                      pipelineParameterConfig.pipelineConfig.degreesType ===
+                      CenteringMethodType[180]
+                        ? DEFAULT_CENTERING_180_AUTO_PARAMETER_VALUES
+                        : DEFAULT_CENTERING_360_AUTO_PARAMETER_VALUES,
+                  };
+                  centeringMode = CenteringMode.Auto;
                 }
                 setPipelineParameterConfig({
                   pipelineType: PipelineType.Paganin,
@@ -231,9 +247,7 @@ export const I13180360PipelineConfigurationComponent: React.FC<
                     degreesType:
                       pipelineParameterConfig.pipelineConfig.degreesType,
                     degreesConfig: {
-                      centeringMode:
-                        pipelineParameterConfig.pipelineConfig.degreesConfig
-                          .centeringMode,
+                      centeringMode: centeringMode,
                       paganinMode: PaganinMode.Fixed,
                       parameters: params,
                     },
