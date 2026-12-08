@@ -543,30 +543,44 @@ type Sino360To180ParameterConfigurationProps = {
   setParameters: (_: Sino360To180Parameters) => void;
 };
 
+type Sino360To180SideParameterConfigurationProps = {
+  side: (typeof sino360To180SideParameterValues)[number];
+  setSide: (_: (typeof sino360To180SideParameterValues)[number]) => void;
+};
+
+export const Sino360To180SideParameterConfiguration: React.FC<
+  Sino360To180SideParameterConfigurationProps
+> = ({ side, setSide }) => {
+  return (
+    <FormControl>
+      <InputLabel id="sino-360-to-180-side-select-label">Side</InputLabel>
+      <Select
+        size="small"
+        labelId="sino-360-to-180-side-select-label"
+        id="sino-360-to-180-side-select"
+        value={side}
+        label="Side"
+        onChange={(e: SelectChangeEvent) => setSide(e.target.value)}
+      >
+        {sino360To180SideParameterValues.map((value) => (
+          <MenuItem key={value} value={value}>
+            {value}
+          </MenuItem>
+        ))}
+      </Select>
+    </FormControl>
+  );
+};
+
 export const Sino360To180ParameterConfiguration: React.FC<
   Sino360To180ParameterConfigurationProps
 > = ({ parameters, setParameters }) => {
   return (
     <Stack spacing={2} direction="row">
-      <FormControl>
-        <InputLabel id="sino-360-to-180-side-select-label">Side</InputLabel>
-        <Select
-          size="small"
-          labelId="sino-360-to-180-side-select-label"
-          id="sino-360-to-180-side-select"
-          value={parameters.side}
-          label="Side"
-          onChange={(e: SelectChangeEvent) =>
-            setParameters({ ...parameters, side: e.target.value })
-          }
-        >
-          {sino360To180SideParameterValues.map((value) => (
-            <MenuItem key={value} value={value}>
-              {value}
-            </MenuItem>
-          ))}
-        </Select>
-      </FormControl>
+      <Sino360To180SideParameterConfiguration
+        side={parameters.side}
+        setSide={(side) => setParameters({ ...parameters, side: side })}
+      />
       <TextField
         variant="outlined"
         size="small"
