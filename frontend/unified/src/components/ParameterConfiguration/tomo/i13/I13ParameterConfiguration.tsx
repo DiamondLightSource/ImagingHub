@@ -11,7 +11,7 @@ import {
   OutputFolderConfiguration,
 } from "../methodComponents";
 import { TemplateComponentProps } from "../../../../types";
-import { CenteringMode, PipelineType, ScanType } from "./types";
+import { CenteringMode, Magnification, PipelineType, ScanType } from "./types";
 import {
   DEFAULT_CENTERING_180_AUTO_PARAMETER_VALUES,
   DEFAULT_CENTERING_360_AUTO_PARAMETER_VALUES,
@@ -39,6 +39,7 @@ export const I13ParameterConfiguration: React.FC<TemplateComponentProps> = ({
     scanConfig: {
       pipelineType: PipelineType.Absorption,
       pipelineConfig: {
+        magnification: 1.25,
         degreesType: CenteringMethodType[180],
         degreesConfig: {
           centeringMode: CenteringMode.Auto,
@@ -78,7 +79,7 @@ export const I13ParameterConfiguration: React.FC<TemplateComponentProps> = ({
 
   useEffect(() => {
     setParameters((prev) => ({ ...prev, output: visitDirpath + outputFolder }));
-  }, [outputFolder]);
+  }, [outputFolder, config]);
 
   return (
     <Stack direction="column" spacing={2} marginBottom={2}>
@@ -99,6 +100,8 @@ export const I13ParameterConfiguration: React.FC<TemplateComponentProps> = ({
                   scanConfig: {
                     pipelineType: PipelineType.Absorption,
                     pipelineConfig: {
+                      magnification:
+                        config.scanConfig.pipelineConfig.magnification,
                       degreesType: CenteringMethodType[180],
                       degreesConfig: {
                         centeringMode: CenteringMode.Auto,
@@ -113,6 +116,8 @@ export const I13ParameterConfiguration: React.FC<TemplateComponentProps> = ({
                   scanConfig: {
                     pipelineType: PipelineType.Absorption,
                     pipelineConfig: {
+                      magnification:
+                        config.scanConfig.pipelineConfig.magnification,
                       degreesType: CenteringMethodType[360],
                       degreesConfig: {
                         centeringMode: CenteringMode.Auto,
@@ -135,6 +140,70 @@ export const I13ParameterConfiguration: React.FC<TemplateComponentProps> = ({
             <ToggleButton key={val} value={val}>
               {val}
             </ToggleButton>
+          ))}
+        </ToggleButtonGroup>
+      </Stack>
+      <Stack direction="row" spacing={2} display="flex" alignItems="center">
+        <Typography>Magnification</Typography>
+        <ToggleButtonGroup
+          exclusive
+          value={config.scanConfig.pipelineConfig.magnification}
+          aria-label="i13-magnification-toggle"
+          onChange={(
+            _: React.MouseEvent<HTMLElement>,
+            newValue: number | null
+          ) => {
+            if (newValue) {
+              if (newValue === 1.25) {
+                setConfig({
+                  ...config,
+                  scanConfig: {
+                    ...config.scanConfig,
+                    pipelineConfig: {
+                      ...config.scanConfig.pipelineConfig,
+                      magnification: 1.25,
+                    },
+                  },
+                });
+              } else if (newValue === 2) {
+                setConfig({
+                  ...config,
+                  scanConfig: {
+                    ...config.scanConfig,
+                    pipelineConfig: {
+                      ...config.scanConfig.pipelineConfig,
+                      magnification: 2,
+                    },
+                  },
+                });
+              } else if (newValue === 4) {
+                setConfig({
+                  ...config,
+                  scanConfig: {
+                    ...config.scanConfig,
+                    pipelineConfig: {
+                      ...config.scanConfig.pipelineConfig,
+                      magnification: 4,
+                    },
+                  },
+                });
+              } else {
+                setConfig({
+                  ...config,
+                  scanConfig: {
+                    ...config.scanConfig,
+                    pipelineConfig: {
+                      ...config.scanConfig.pipelineConfig,
+                      magnification: 10,
+                    },
+                  },
+                });
+              }
+            }
+          }}
+        >
+          {Magnification.map((mag) => (
+            <ToggleButton key={mag} value={mag}>{`x${mag}`}</ToggleButton>
           ))}
         </ToggleButtonGroup>
       </Stack>
