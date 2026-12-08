@@ -6,14 +6,15 @@ import { SchemaConfig } from "./beamline.config";
 const Technique = {
   Dpc: "Dpc",
   E02: "E02",
+  Dpc: "DPC",
   Nbed: "Nbed",
   Mib: "Mib",
   Ptyrex: "Ptyrex",
   Ptypy: "Ptypy",
   Httomo: "Httomo",
-  Xanes: "Xanes",
-  Xrd: "Xrd",
-  Xrf: "Xrf",
+  Xanes: "XANES",
+  Xrd: "XRD",
+  Xrf: "XRF",
 } as const;
 type Technique = (typeof Technique)[keyof typeof Technique];
 export { Technique };
@@ -147,7 +148,7 @@ type NodeData = NonNullable<
   InstrumentSessionQuery["instrumentSessionByReference"]
 >["datasets"]["edges"][0]["node"];
 
-export type ScanNodeRaw = Omit<Omit<NodeData, "data">, "scanNumber"> & {
+export type ScanNodeRaw = Omit<NodeData, "data" | "scanNumber"> & {
   // Data is the main scan data returned by the graph
   data: { [key: string]: any };
 };

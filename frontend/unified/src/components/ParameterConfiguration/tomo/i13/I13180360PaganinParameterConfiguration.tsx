@@ -11,7 +11,9 @@ import {
   Centering180ParameterConfiguration,
   Centering180Parameters,
   Centering360Parameters,
+  Centering360ParameterConfiguration,
   CenteringMethodType,
+  Sino360To180ParameterConfiguration,
   I13PaganinFilterParameters,
   LoaderParameterConfiguration,
   MinimalLoaderPreviewParameters,
@@ -28,6 +30,7 @@ import {
 import {
   DEFAULT_CENTERING_180_AUTO_PARAMETER_VALUES,
   DEFAULT_CENTERING_180_FIXED_PARAMETER_VALUES,
+  DEFAULT_CENTERING_360_AUTO_PARAMETER_VALUES,
   I13180360PipelineConfigurationComponentProps,
 } from "./I13180360ParameterConfiguration";
 import { generateDistortionCorrectionCoefficientsFilepath } from "./utils";
@@ -83,6 +86,11 @@ export const DEFAULT_PAGANIN_180_SWEEP_PARAMETER_VALUES = {
   distance: 0.1,
   energy: 27.0,
 };
+
+export const DEFAULT_SINO_360_TO_180_PARAMETER_VALUES: {
+  overlap: number;
+  side: "left" | "right";
+} = { overlap: 50, side: "left" };
 
 type I13360PaganinPipelineParameterConfig =
   | {
@@ -216,7 +224,47 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
         });
       }
     } else {
-      // TODO: handle 360 case
+      const sino360To180Method = {
+        method: "sino_360_to_180",
+        module_path: "httomolibgpu.misc.morph",
+        parameters: {
+          overlap: "${{centering.side_outputs.overlap}}",
+          side: "${{centering.side_outputs.side}}",
+        },
+      };
+
+      if (config.degreesConfig.centeringMode === CenteringMode.Auto) {
+        pipeline.push(
+          {
+            method: "find_center_360",
+            module_path: "httomolibgpu.recon.rotation",
+            parameters: {
+              ind: "mid",
+              win_width: config.degreesConfig.parameters.centering.winWidth,
+              side: config.degreesConfig.parameters.centering.side,
+              denoise: true,
+              norm: false,
+              use_overlap: false,
+            },
+            id: "centering",
+            side_outputs: {
+              cor: "centre_of_rotation",
+              overlap: "overlap",
+              side: "side",
+              overlap_position: "overlap_position",
+            },
+          },
+          sino360To180Method
+        );
+      } else if (config.degreesConfig.centeringMode === CenteringMode.Fixed) {
+        pipeline.push({
+          ...sino360To180Method,
+          parameters: {
+            overlap: config.degreesConfig.parameters.stitching.overlap,
+            side: config.degreesConfig.parameters.stitching.side,
+          },
+        });
+      }
     }
 
     pipeline.push(
@@ -258,67 +306,325 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
       };
     };
 
-    if (config.degreesType === CenteringMethodType[180]) {
-      if (config.degreesConfig.centeringMode === CenteringMode.Auto) {
-        pipeline.push(
-          generateReconMethod("${{centering.side_outputs.centre_of_rotation}}")
-        );
-      } else if (config.degreesConfig.centeringMode === CenteringMode.Sweep) {
-        pipeline.push(
-          generateReconMethod({
-            start: config.degreesConfig.parameters.center.start,
-            stop: config.degreesConfig.parameters.center.stop,
-            step: config.degreesConfig.parameters.center.step,
-          })
-        );
-      } else {
-        pipeline.push(
-          generateReconMethod(config.degreesConfig.parameters.center)
-        );
-      }
-    } else {
-      // TODO: handle 360 case
+    if (config.degreesConfig.centeringMode === CenteringMode.Auto) {
+      pipeline.push(
+        generateReconMethod("${{centering.side_outputs.centre_of_rotation}}")
+      );
+    } else if (config.degreesConfig.centeringMode === CenteringMode.Fixed) {
+      pipeline.push(
+        generateReconMethod(config.degreesConfig.parameters.recon.center)
+      );
     }
 
-    if (config.degreesType === CenteringMethodType[180]) {
-      if (config.degreesConfig.paganinMode !== PaganinMode.Sweep) {
-        pipeline.push(
-          {
-            method: "calculate_stats",
-            module_path: "httomo.methods",
-            parameters: {},
-            id: "statistics",
-            side_outputs: {
-              glob_stats: "glob_stats",
-            },
+    if (config.degreesConfig.paganinMode !== PaganinMode.Sweep) {
+      pipeline.push(
+        {
+          method: "calculate_stats",
+          module_path: "httomo.methods",
+          parameters: {},
+          id: "statistics",
+          side_outputs: {
+            glob_stats: "glob_stats",
           },
-          {
-            method: "rescale_to_int",
-            module_path: "httomolib.misc.rescale",
-            parameters: {
-              perc_range_min: 1,
-              perc_range_max: 99,
-              bits: 16,
-              glob_stats: "${{statistics.side_outputs.glob_stats}}",
-            },
+        },
+        {
+          method: "rescale_to_int",
+          module_path: "httomolib.misc.rescale",
+          parameters: {
+            perc_range_min: 1,
+            perc_range_max: 99,
+            bits: 16,
+            glob_stats: "${{statistics.side_outputs.glob_stats}}",
           },
-          {
-            method: "save_to_images",
-            module_path: "httomolib.misc.images",
-            parameters: {
-              subfolder_name: "images",
-              axis: "auto",
-              file_format: "tif",
-              asynchronous: true,
-            },
-          }
-        );
-      }
-    } else {
-      // TODO: handle 360 case
+        },
+        {
+          method: "save_to_images",
+          module_path: "httomolib.misc.images",
+          parameters: {
+            subfolder_name: "images",
+            axis: "auto",
+            file_format: "tif",
+            asynchronous: true,
+          },
+        }
+      );
     }
 
     return pipeline;
+  };
+
+  const displayPaganinParameterConfigurator = () => {
+    return (
+      <>
+        {config.degreesConfig.paganinMode === PaganinMode.Sweep && (
+          <>
+            <Stack
+              direction="row"
+              spacing={2}
+              alignItems="center"
+              marginBottom={1}
+            >
+              <Typography>Loader / detector Y</Typography>
+              <LoaderParameterConfiguration
+                parameters={config.degreesConfig.parameters.loader}
+                setParameters={(params) => {
+                  setConfig({
+                    degreesType: config.degreesType,
+                    degreesConfig: {
+                      centeringMode: config.degreesConfig.centeringMode,
+                      paganinMode: PaganinMode.Sweep,
+                      parameters: {
+                        ...config.degreesConfig.parameters,
+                        loader: params,
+                      },
+                    },
+                  });
+                }}
+              />
+            </Stack>
+            <Stack
+              direction="row"
+              spacing={2}
+              alignItems="center"
+              marginBottom={1}
+            >
+              <Typography>ratio_delta_beta</Typography>
+              <ParameterSweepConfiguration
+                parameters={
+                  config.degreesConfig.parameters.paganin.ratioDeltaBeta
+                }
+                setParameters={(sweepParams) => {
+                  setConfig({
+                    degreesType: config.degreesType,
+                    degreesConfig: {
+                      centeringMode: config.degreesConfig.centeringMode,
+                      paganinMode: PaganinMode.Sweep,
+                      parameters: {
+                        ...config.degreesConfig.parameters,
+                        paganin: {
+                          ...config.degreesConfig.parameters.paganin,
+                          ratioDeltaBeta: sweepParams,
+                        },
+                      },
+                    },
+                  });
+                }}
+              />
+            </Stack>
+          </>
+        )}
+        {config.degreesConfig.paganinMode === PaganinMode.Fixed && (
+          <TextField
+            fullWidth
+            variant="outlined"
+            size="small"
+            label="ratio_delta_beta"
+            value={config.degreesConfig.parameters.paganin.ratioDeltaBeta}
+            type="number"
+            sx={{ marginBottom: 1 }}
+            onChange={(e) =>
+              setConfig({
+                degreesType: config.degreesType,
+                degreesConfig: {
+                  centeringMode: config.degreesConfig.centeringMode,
+                  paganinMode: PaganinMode.Fixed,
+                  parameters: {
+                    ...config.degreesConfig.parameters,
+                    paganin: {
+                      ...config.degreesConfig.parameters.paganin,
+                      ratioDeltaBeta: Number(e.target.value),
+                    },
+                  },
+                },
+              })
+            }
+          />
+        )}
+        <Stack spacing={2} direction="row">
+          <TextField
+            variant="outlined"
+            size="small"
+            label="distance"
+            value={config.degreesConfig.parameters.paganin.distance}
+            type="number"
+            onChange={(e) =>
+              setConfig({
+                degreesType: config.degreesType,
+                degreesConfig: {
+                  centeringMode: config.degreesConfig.centeringMode,
+                  paganinMode: config.degreesConfig.paganinMode,
+                  parameters: {
+                    ...config.degreesConfig.parameters,
+                    paganin: {
+                      ...config.degreesConfig.parameters.paganin,
+                      distance: Number(e.target.value),
+                    },
+                  },
+                },
+              })
+            }
+          />
+          <TextField
+            variant="outlined"
+            size="small"
+            label="energy"
+            value={config.degreesConfig.parameters.paganin.energy}
+            type="number"
+            onChange={(e) =>
+              setConfig({
+                degreesType: config.degreesType,
+                degreesConfig: {
+                  centeringMode: config.degreesConfig.centeringMode,
+                  paganinMode: config.degreesConfig.paganinMode,
+                  parameters: {
+                    ...config.degreesConfig.parameters,
+                    paganin: {
+                      ...config.degreesConfig.parameters.paganin,
+                      energy: Number(e.target.value),
+                    },
+                  },
+                },
+              })
+            }
+          />
+        </Stack>
+      </>
+    );
+  };
+
+  const displayCenteringParameterConfigurator = () => {
+    switch (config.degreesType) {
+      case CenteringMethodType[180]:
+        return (
+          <>
+            {config.degreesConfig.centeringMode === CenteringMode.Auto && (
+              <Centering180ParameterConfiguration
+                parameters={config.degreesConfig.parameters.centering}
+                setParameters={(params) =>
+                  setConfig({
+                    degreesType: CenteringMethodType[180],
+                    degreesConfig: {
+                      centeringMode: CenteringMode.Auto,
+                      paganinMode: config.degreesConfig.paganinMode,
+                      parameters: {
+                        ...config.degreesConfig.parameters,
+                        centering: params,
+                      },
+                    },
+                  })
+                }
+              />
+            )}
+
+            {config.degreesConfig.centeringMode === CenteringMode.Fixed && (
+              <TextField
+                variant="outlined"
+                size="small"
+                value={config.degreesConfig.parameters.recon.center}
+                label="centre of rotation"
+                type="number"
+                onChange={(e) =>
+                  setConfig({
+                    degreesType: CenteringMethodType[180],
+                    degreesConfig: {
+                      paganinMode: config.degreesConfig.paganinMode,
+                      centeringMode: CenteringMode.Fixed,
+                      parameters: {
+                        ...config.degreesConfig.parameters,
+                        recon: {
+                          center: Number(e.target.value),
+                        },
+                      },
+                    },
+                  })
+                }
+              />
+            )}
+          </>
+        );
+      case CenteringMethodType[360]:
+        switch (config.degreesConfig.centeringMode) {
+          case "Auto":
+            return (
+              <Centering360ParameterConfiguration
+                parameters={config.degreesConfig.parameters.centering}
+                setParameters={(params) => {
+                  setConfig({
+                    degreesType: CenteringMethodType[360],
+                    degreesConfig: {
+                      paganinMode: config.degreesConfig.paganinMode,
+                      centeringMode: CenteringMode.Auto,
+                      parameters: {
+                        ...config.degreesConfig.parameters,
+                        centering: params,
+                      },
+                    },
+                  });
+                }}
+              />
+            );
+          case "Fixed":
+            return (
+              <>
+                <Stack
+                  direction="row"
+                  spacing={1}
+                  paddingTop={1}
+                  alignItems="center"
+                >
+                  <Typography>Stitching</Typography>
+                  <Sino360To180ParameterConfiguration
+                    parameters={config.degreesConfig.parameters.stitching}
+                    setParameters={(params) =>
+                      setConfig({
+                        degreesType: CenteringMethodType[360],
+                        degreesConfig: {
+                          paganinMode: config.degreesConfig.paganinMode,
+                          centeringMode: CenteringMode.Fixed,
+                          parameters: {
+                            ...config.degreesConfig.parameters,
+                            stitching: params,
+                          },
+                        },
+                      })
+                    }
+                  />
+                </Stack>
+                <Stack
+                  direction="row"
+                  spacing={1}
+                  paddingTop={1}
+                  alignItems="center"
+                >
+                  <Typography>Recon</Typography>
+                  <TextField
+                    variant="outlined"
+                    size="small"
+                    value={config.degreesConfig.parameters.recon.center}
+                    label="centre of rotation"
+                    type="number"
+                    sx={{ marginTop: 1 }}
+                    onChange={(e) =>
+                      setConfig({
+                        degreesType: CenteringMethodType[360],
+                        degreesConfig: {
+                          paganinMode: config.degreesConfig.paganinMode,
+                          centeringMode: CenteringMode.Fixed,
+                          parameters: {
+                            ...config.degreesConfig.parameters,
+                            recon: {
+                              center: Number(e.target.value),
+                            },
+                          },
+                        },
+                      })
+                    }
+                  />
+                </Stack>
+              </>
+            );
+        }
+    }
   };
 
   useEffect(() => {
@@ -356,7 +662,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
                 if (newValue) {
                   if (newValue === "Fixed") {
                     setConfig({
-                      degreesType: CenteringMethodType[180],
+                      degreesType: config.degreesType,
                       degreesConfig: {
                         centeringMode: config.degreesConfig.centeringMode,
                         paganinMode: PaganinMode.Fixed,
@@ -368,7 +674,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
                     });
                   } else {
                     setConfig({
-                      degreesType: CenteringMethodType[180],
+                      degreesType: config.degreesType,
                       degreesConfig: {
                         centeringMode: config.degreesConfig.centeringMode,
                         paganinMode: PaganinMode.Sweep,
@@ -392,138 +698,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
             </ToggleButtonGroup>
           </Stack>
         </Stack>
-        {config.degreesConfig.paganinMode === PaganinMode.Sweep && (
-          <>
-            <Stack
-              direction="row"
-              spacing={2}
-              alignItems="center"
-              marginBottom={1}
-            >
-              <Typography>Loader / detector Y</Typography>
-              <LoaderParameterConfiguration
-                parameters={config.degreesConfig.parameters.loader}
-                setParameters={(params) => {
-                  setConfig({
-                    degreesType: CenteringMethodType[180],
-                    degreesConfig: {
-                      centeringMode: config.degreesConfig.centeringMode,
-                      paganinMode: PaganinMode.Sweep,
-                      parameters: {
-                        ...config.degreesConfig.parameters,
-                        loader: params,
-                      },
-                    },
-                  });
-                }}
-              />
-            </Stack>
-            <Stack
-              direction="row"
-              spacing={2}
-              alignItems="center"
-              marginBottom={1}
-            >
-              <Typography>ratio_delta_beta</Typography>
-              <ParameterSweepConfiguration
-                parameters={
-                  config.degreesConfig.parameters.paganin.ratioDeltaBeta
-                }
-                setParameters={(sweepParams) => {
-                  setConfig({
-                    degreesType: CenteringMethodType[180],
-                    degreesConfig: {
-                      centeringMode: config.degreesConfig.centeringMode,
-                      paganinMode: PaganinMode.Sweep,
-                      parameters: {
-                        ...config.degreesConfig.parameters,
-                        paganin: {
-                          ...config.degreesConfig.parameters.paganin,
-                          ratioDeltaBeta: sweepParams,
-                        },
-                      },
-                    },
-                  });
-                }}
-              />
-            </Stack>
-          </>
-        )}
-        {config.degreesConfig.paganinMode === PaganinMode.Fixed && (
-          <TextField
-            fullWidth
-            variant="outlined"
-            size="small"
-            label="ratio_delta_beta"
-            value={config.degreesConfig.parameters.paganin.ratioDeltaBeta}
-            type="number"
-            sx={{ marginBottom: 1 }}
-            onChange={(e) =>
-              setConfig({
-                degreesType: CenteringMethodType[180],
-                degreesConfig: {
-                  centeringMode: config.degreesConfig.centeringMode,
-                  paganinMode: PaganinMode.Fixed,
-                  parameters: {
-                    ...config.degreesConfig.parameters,
-                    paganin: {
-                      ...config.degreesConfig.parameters.paganin,
-                      ratioDeltaBeta: Number(e.target.value),
-                    },
-                  },
-                },
-              })
-            }
-          />
-        )}
-        <Stack spacing={2} direction="row">
-          <TextField
-            variant="outlined"
-            size="small"
-            label="distance"
-            value={config.degreesConfig.parameters.paganin.distance}
-            type="number"
-            onChange={(e) =>
-              setConfig({
-                degreesType: CenteringMethodType[180],
-                degreesConfig: {
-                  centeringMode: config.degreesConfig.centeringMode,
-                  paganinMode: config.degreesConfig.paganinMode,
-                  parameters: {
-                    ...config.degreesConfig.parameters,
-                    paganin: {
-                      ...config.degreesConfig.parameters.paganin,
-                      distance: Number(e.target.value),
-                    },
-                  },
-                },
-              })
-            }
-          />
-          <TextField
-            variant="outlined"
-            size="small"
-            label="energy"
-            value={config.degreesConfig.parameters.paganin.energy}
-            type="number"
-            onChange={(e) =>
-              setConfig({
-                degreesType: CenteringMethodType[180],
-                degreesConfig: {
-                  centeringMode: config.degreesConfig.centeringMode,
-                  paganinMode: config.degreesConfig.paganinMode,
-                  parameters: {
-                    ...config.degreesConfig.parameters,
-                    paganin: {
-                      ...config.degreesConfig.parameters.paganin,
-                      energy: Number(e.target.value),
-                    },
-                  },
-                },
-              })
-            }
-          />
-        </Stack>
+        {displayPaganinParameterConfigurator()}
       </Card>
       <Card
         variant="outlined"
@@ -553,24 +728,30 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
               if (newValue) {
                 if (newValue === "Auto") {
                   setConfig({
-                    degreesType: CenteringMethodType[180],
+                    degreesType: config.degreesType,
                     degreesConfig: {
                       centeringMode: CenteringMode.Auto,
                       paganinMode: config.degreesConfig.paganinMode,
                       parameters: {
                         ...config.degreesConfig.parameters,
-                        centering: DEFAULT_CENTERING_180_AUTO_PARAMETER_VALUES,
+                        paganin: config.degreesConfig.parameters.paganin,
+                        centering:
+                          config.degreesType === CenteringMethodType[180]
+                            ? DEFAULT_CENTERING_180_AUTO_PARAMETER_VALUES
+                            : DEFAULT_CENTERING_360_AUTO_PARAMETER_VALUES,
                       },
                     },
                   });
                 } else {
                   setConfig({
-                    degreesType: CenteringMethodType[180],
+                    degreesType: config.degreesType,
                     degreesConfig: {
                       centeringMode: CenteringMode.Fixed,
                       paganinMode: config.degreesConfig.paganinMode,
                       parameters: {
                         ...config.degreesConfig.parameters,
+                        stitching: DEFAULT_SINO_360_TO_180_PARAMETER_VALUES,
+                        paganin: config.degreesConfig.parameters.paganin,
                         recon: DEFAULT_CENTERING_180_FIXED_PARAMETER_VALUES,
                       },
                     },
@@ -588,49 +769,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
               ))}
           </ToggleButtonGroup>
         </Stack>
-        {config.degreesConfig.centeringMode === CenteringMode.Auto && (
-          <Centering180ParameterConfiguration
-            parameters={config.degreesConfig.parameters.centering}
-            setParameters={(params) =>
-              setConfig({
-                degreesType: CenteringMethodType[180],
-                degreesConfig: {
-                  centeringMode: CenteringMode.Auto,
-                  paganinMode: config.degreesConfig.paganinMode,
-                  parameters: {
-                    ...config.degreesConfig.parameters,
-                    centering: params,
-                  },
-                },
-              })
-            }
-          />
-        )}
-
-        {config.degreesConfig.centeringMode === CenteringMode.Fixed && (
-          <TextField
-            variant="outlined"
-            size="small"
-            value={config.degreesConfig.parameters.recon.center}
-            label="centre of rotation"
-            type="number"
-            onChange={(e) =>
-              setConfig({
-                degreesType: CenteringMethodType[180],
-                degreesConfig: {
-                  paganinMode: config.degreesConfig.paganinMode,
-                  centeringMode: CenteringMode.Fixed,
-                  parameters: {
-                    ...config.degreesConfig.parameters,
-                    recon: {
-                      center: Number(e.target.value),
-                    },
-                  },
-                },
-              })
-            }
-          />
-        )}
+        {displayCenteringParameterConfigurator()}
       </Card>
     </>
   );

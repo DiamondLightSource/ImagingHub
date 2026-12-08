@@ -11,11 +11,13 @@ import { CenteringMode, Magnification } from "./types";
 import {
   Centering180ParameterConfiguration,
   Centering180Parameters,
+  Centering360ParameterConfiguration,
   Centering360Parameters,
   CenteringMethodType,
   LoaderParameterConfiguration,
   MinimalLoaderPreviewParameters,
   ParameterSweepConfiguration,
+  Sino360To180ParameterConfiguration,
   Sino360To180Parameters,
   SweepParameters,
 } from "../methodComponents";
@@ -23,6 +25,9 @@ import {
   DEFAULT_CENTERING_180_AUTO_PARAMETER_VALUES,
   DEFAULT_CENTERING_180_FIXED_PARAMETER_VALUES,
   DEFAULT_CENTERING_180_SWEEP_PARAMETER_VALUES,
+  DEFAULT_CENTERING_360_AUTO_PARAMETER_VALUES,
+  DEFAULT_CENTERING_360_FIXED_PARAMETER_VALUES,
+  DEFAULT_CENTERING_360_SWEEP_PARAMETER_VALUES,
   I13180360PipelineConfigurationComponentProps,
 } from "./I13180360ParameterConfiguration";
 import { generateDistortionCorrectionCoefficientsFilepath } from "./utils";
@@ -156,7 +161,50 @@ export const I13180360AbsorptionPipelineConfigurationComponent: React.FC<
         });
       }
     } else {
-      // TODO: handle 360 case
+      const sino360To180Method = {
+        method: "sino_360_to_180",
+        module_path: "httomolibgpu.misc.morph",
+        parameters: {
+          overlap: "${{centering.side_outputs.overlap}}",
+          side: "${{centering.side_outputs.side}}",
+        },
+      };
+
+      if (config.degreesConfig.centeringMode === CenteringMode.Auto) {
+        pipeline.push(
+          {
+            method: "find_center_360",
+            module_path: "httomolibgpu.recon.rotation",
+            parameters: {
+              ind: "mid",
+              win_width: config.degreesConfig.parameters.winWidth,
+              side: config.degreesConfig.parameters.side,
+              denoise: true,
+              norm: false,
+              use_overlap: false,
+            },
+            id: "centering",
+            side_outputs: {
+              cor: "centre_of_rotation",
+              overlap: "overlap",
+              side: "side",
+              overlap_position: "overlap_position",
+            },
+          },
+          sino360To180Method
+        );
+      } else if (
+        config.degreesConfig.centeringMode === CenteringMode.Fixed ||
+        config.degreesConfig.centeringMode === CenteringMode.Sweep
+      ) {
+        pipeline.push({
+          ...sino360To180Method,
+          parameters: {
+            overlap: config.degreesConfig.parameters.stitching.overlap,
+            side: config.degreesConfig.parameters.stitching.side,
+          },
+        });
+      }
     }
 
     pipeline.push(
@@ -190,64 +238,56 @@ export const I13180360AbsorptionPipelineConfigurationComponent: React.FC<
       };
     };
 
-    if (config.degreesType === CenteringMethodType[180]) {
-      if (config.degreesConfig.centeringMode === CenteringMode.Auto) {
-        pipeline.push(
-          generateReconMethod("${{centering.side_outputs.centre_of_rotation}}")
-        );
-      } else if (config.degreesConfig.centeringMode === CenteringMode.Sweep) {
-        pipeline.push(
-          generateReconMethod({
-            start: config.degreesConfig.parameters.center.start,
-            stop: config.degreesConfig.parameters.center.stop,
-            step: config.degreesConfig.parameters.center.step,
-          })
-        );
-      } else {
-        pipeline.push(
-          generateReconMethod(config.degreesConfig.parameters.center)
-        );
-      }
+    if (config.degreesConfig.centeringMode === CenteringMode.Auto) {
+      pipeline.push(
+        generateReconMethod("${{centering.side_outputs.centre_of_rotation}}")
+      );
+    } else if (config.degreesConfig.centeringMode === CenteringMode.Sweep) {
+      pipeline.push(
+        generateReconMethod({
+          start: config.degreesConfig.parameters.center.start,
+          stop: config.degreesConfig.parameters.center.stop,
+          step: config.degreesConfig.parameters.center.step,
+        })
+      );
     } else {
-      // TODO: handle 360 case
+      pipeline.push(
+        generateReconMethod(config.degreesConfig.parameters.center)
+      );
     }
 
-    if (config.degreesType === CenteringMethodType[180]) {
-      if (config.degreesConfig.centeringMode !== CenteringMode.Sweep) {
-        pipeline.push(
-          {
-            method: "calculate_stats",
-            module_path: "httomo.methods",
-            parameters: {},
-            id: "statistics",
-            side_outputs: {
-              glob_stats: "glob_stats",
-            },
+    if (config.degreesConfig.centeringMode !== CenteringMode.Sweep) {
+      pipeline.push(
+        {
+          method: "calculate_stats",
+          module_path: "httomo.methods",
+          parameters: {},
+          id: "statistics",
+          side_outputs: {
+            glob_stats: "glob_stats",
           },
-          {
-            method: "rescale_to_int",
-            module_path: "httomolib.misc.rescale",
-            parameters: {
-              perc_range_min: 1,
-              perc_range_max: 99,
-              bits: 16,
-              glob_stats: "${{statistics.side_outputs.glob_stats}}",
-            },
+        },
+        {
+          method: "rescale_to_int",
+          module_path: "httomolib.misc.rescale",
+          parameters: {
+            perc_range_min: 1,
+            perc_range_max: 99,
+            bits: 16,
+            glob_stats: "${{statistics.side_outputs.glob_stats}}",
           },
-          {
-            method: "save_to_images",
-            module_path: "httomolib.misc.images",
-            parameters: {
-              subfolder_name: "images",
-              axis: "auto",
-              file_format: "tif",
-              asynchronous: true,
-            },
-          }
-        );
-      }
-    } else {
-      // TODO: handle 360 case
+        },
+        {
+          method: "save_to_images",
+          module_path: "httomolib.misc.images",
+          parameters: {
+            subfolder_name: "images",
+            axis: "auto",
+            file_format: "tif",
+            asynchronous: true,
+          },
+        }
+      );
     }
 
     return pipeline;
@@ -337,12 +377,159 @@ export const I13180360AbsorptionPipelineConfigurationComponent: React.FC<
     }
   };
 
+  const display360Configurator = (
+    degreesConfig: I13360AbsorptionPipelineParameterConfig
+  ) => {
+    switch (degreesConfig.centeringMode) {
+      case "Auto":
+        return (
+          <Centering360ParameterConfiguration
+            parameters={degreesConfig.parameters}
+            setParameters={(params) => {
+              setConfig({
+                degreesType: CenteringMethodType[360],
+                degreesConfig: {
+                  centeringMode: CenteringMode.Auto,
+                  parameters: params,
+                },
+              });
+            }}
+          />
+        );
+      case "Sweep":
+        return (
+          <>
+            <Stack direction="row" spacing={1} alignItems="center">
+              <Typography>Loader / detector Y</Typography>
+              <LoaderParameterConfiguration
+                parameters={degreesConfig.parameters.loader}
+                setParameters={(params) => {
+                  setConfig({
+                    degreesType: CenteringMethodType[360],
+                    degreesConfig: {
+                      centeringMode: CenteringMode.Sweep,
+                      parameters: {
+                        ...degreesConfig.parameters,
+                        loader: params,
+                      },
+                    },
+                  });
+                }}
+              />
+            </Stack>
+            <Stack
+              direction="row"
+              spacing={1}
+              paddingTop={1}
+              alignItems="center"
+            >
+              <Typography>Stitching</Typography>
+              <Sino360To180ParameterConfiguration
+                parameters={degreesConfig.parameters.stitching}
+                setParameters={(params) =>
+                  setConfig({
+                    degreesType: CenteringMethodType[360],
+                    degreesConfig: {
+                      centeringMode: CenteringMode.Sweep,
+                      parameters: {
+                        ...degreesConfig.parameters,
+                        stitching: params,
+                      },
+                    },
+                  })
+                }
+              />
+            </Stack>
+            <Stack
+              direction="row"
+              spacing={1}
+              paddingTop={1}
+              alignItems="center"
+            >
+              <Typography>Recon</Typography>
+              <ParameterSweepConfiguration
+                parameters={degreesConfig.parameters.center}
+                setParameters={(params) =>
+                  setConfig({
+                    degreesType: CenteringMethodType[360],
+                    degreesConfig: {
+                      centeringMode: CenteringMode.Sweep,
+                      parameters: {
+                        ...degreesConfig.parameters,
+                        center: params,
+                      },
+                    },
+                  })
+                }
+              />
+            </Stack>
+          </>
+        );
+      case "Fixed":
+        return (
+          <>
+            <Stack
+              direction="row"
+              spacing={1}
+              paddingTop={1}
+              alignItems="center"
+            >
+              <Typography>Stitching</Typography>
+              <Sino360To180ParameterConfiguration
+                parameters={degreesConfig.parameters.stitching}
+                setParameters={(params) =>
+                  setConfig({
+                    degreesType: CenteringMethodType[360],
+                    degreesConfig: {
+                      centeringMode: CenteringMode.Fixed,
+                      parameters: {
+                        ...degreesConfig.parameters,
+                        stitching: params,
+                      },
+                    },
+                  })
+                }
+              />
+            </Stack>
+            <Stack
+              direction="row"
+              spacing={1}
+              paddingTop={1}
+              alignItems="center"
+            >
+              <Typography>Recon</Typography>
+              <TextField
+                variant="outlined"
+                size="small"
+                value={degreesConfig.parameters.center}
+                label="centre of rotation"
+                type="number"
+                sx={{ marginTop: 1 }}
+                onChange={(e) =>
+                  setConfig({
+                    degreesType: CenteringMethodType[360],
+                    degreesConfig: {
+                      centeringMode: CenteringMode.Fixed,
+                      parameters: {
+                        ...degreesConfig.parameters,
+                        center: Number(e.target.value),
+                      },
+                    },
+                  })
+                }
+              />
+            </Stack>
+          </>
+        );
+    }
+  };
+
   const displayPipelineParameterConfigurator = () => {
     switch (config.degreesType) {
       case CenteringMethodType[180]:
         return display180Configurator(config.degreesConfig);
       case CenteringMethodType[360]:
-      // TODO
+        return display360Configurator(config.degreesConfig);
     }
   };
 
@@ -364,7 +551,7 @@ export const I13180360AbsorptionPipelineConfigurationComponent: React.FC<
         marginBottom={1}
       >
         <Stack direction="row" spacing={2} display="flex" alignItems="center">
-          <Typography>Centering</Typography>
+          <Typography>Centering mode</Typography>
           <ToggleButtonGroup
             exclusive
             value={config.degreesConfig.centeringMode}
@@ -376,26 +563,35 @@ export const I13180360AbsorptionPipelineConfigurationComponent: React.FC<
               if (newValue) {
                 if (newValue === "Auto") {
                   setConfig({
-                    degreesType: CenteringMethodType[180],
+                    degreesType: config.degreesType,
                     degreesConfig: {
                       centeringMode: CenteringMode.Auto,
-                      parameters: DEFAULT_CENTERING_180_AUTO_PARAMETER_VALUES,
+                      parameters:
+                        config.degreesType === CenteringMethodType[180]
+                          ? DEFAULT_CENTERING_180_AUTO_PARAMETER_VALUES
+                          : DEFAULT_CENTERING_360_AUTO_PARAMETER_VALUES,
                     },
                   });
                 } else if (newValue === "Sweep") {
                   setConfig({
-                    degreesType: CenteringMethodType[180],
+                    degreesType: config.degreesType,
                     degreesConfig: {
                       centeringMode: CenteringMode.Sweep,
-                      parameters: DEFAULT_CENTERING_180_SWEEP_PARAMETER_VALUES,
+                      parameters:
+                        config.degreesType === CenteringMethodType[180]
+                          ? DEFAULT_CENTERING_180_SWEEP_PARAMETER_VALUES
+                          : DEFAULT_CENTERING_360_SWEEP_PARAMETER_VALUES,
                     },
                   });
                 } else {
                   setConfig({
-                    degreesType: CenteringMethodType[180],
+                    degreesType: config.degreesType,
                     degreesConfig: {
                       centeringMode: CenteringMode.Fixed,
-                      parameters: DEFAULT_CENTERING_180_FIXED_PARAMETER_VALUES,
+                      parameters:
+                        config.degreesType === CenteringMethodType[180]
+                          ? DEFAULT_CENTERING_180_FIXED_PARAMETER_VALUES
+                          : DEFAULT_CENTERING_360_FIXED_PARAMETER_VALUES,
                     },
                   });
                 }

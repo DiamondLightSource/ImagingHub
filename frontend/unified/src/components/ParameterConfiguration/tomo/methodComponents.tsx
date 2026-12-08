@@ -173,7 +173,7 @@ export const Centering180ParameterConfiguration: React.FC<
   );
 };
 
-const centering360SideParameterValues = ["auto", "left", "right"] as const;
+const centering360SideParameterValues = ["null", "left", "right"] as const;
 
 export type Centering360Parameters = {
   side: (typeof centering360SideParameterValues)[number];
@@ -560,7 +560,7 @@ export const Sino360To180ParameterConfiguration: React.FC<
             setParameters({ ...parameters, side: e.target.value })
           }
         >
-          {centering360SideParameterValues.map((value) => (
+          {sino360To180SideParameterValues.map((value) => (
             <MenuItem key={value} value={value}>
               {value}
             </MenuItem>
