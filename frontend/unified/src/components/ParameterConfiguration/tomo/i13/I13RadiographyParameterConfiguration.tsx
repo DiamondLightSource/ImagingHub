@@ -137,7 +137,6 @@ export const I13RadiographyPipelineConfigurationComponent: React.FC<
                     pipelineConfig: {
                       magnification: config360.magnification,
                       config: {
-                        ...config360.config,
                         stitchingMode: StitchingMode.Sweep,
                         loader: params,
                         stitching: config360.config.stitching,
@@ -163,10 +162,10 @@ export const I13RadiographyPipelineConfigurationComponent: React.FC<
                     pipelineConfig: {
                       magnification: config360.magnification,
                       config: {
-                        ...config360.config,
                         stitchingMode: StitchingMode.Sweep,
+                        loader: config360.config.loader,
                         stitching: {
-                          ...config360.config.stitching,
+                          overlap: config360.config.stitching.overlap,
                           side: side,
                         },
                       },
@@ -190,10 +189,10 @@ export const I13RadiographyPipelineConfigurationComponent: React.FC<
                     pipelineConfig: {
                       magnification: config360.magnification,
                       config: {
-                        ...config360.config,
                         stitchingMode: StitchingMode.Sweep,
+                        loader: config360.config.loader,
                         stitching: {
-                          ...config360.config.stitching,
+                          side: config360.config.stitching.side,
                           overlap: params,
                         },
                       },
