@@ -114,6 +114,7 @@ export const I13RadiographyPipelineConfigurationComponent: React.FC<
                   pipelineType: RadiographyPipelineType[360],
                   pipelineConfig: {
                     ...config360,
+                    magnification: config360.magnification,
                     config: {
                       stitchingMode: StitchingMode.Fixed,
                       stitching: params,
@@ -159,9 +160,9 @@ export const I13RadiographyPipelineConfigurationComponent: React.FC<
                 side={config360.config.stitching.side}
                 setSide={(side) => {
                   setPipelineParameterConfig({
-                    ...config360,
                     pipelineType: RadiographyPipelineType[360],
                     pipelineConfig: {
+                      magnification: config360.magnification,
                       stitchingMode: StitchingMode.Sweep,
                       config: {
                         ...config360.config,
@@ -189,6 +190,7 @@ export const I13RadiographyPipelineConfigurationComponent: React.FC<
                     ...config360,
                     pipelineType: RadiographyPipelineType[360],
                     pipelineConfig: {
+                      magnification: config360.magnification,
                       stitchingMode: StitchingMode.Sweep,
                       config: {
                         ...config360.config,
@@ -277,6 +279,8 @@ export const I13RadiographyPipelineConfigurationComponent: React.FC<
                     setPipelineParameterConfig({
                       ...pipelineParameterConfig,
                       pipelineConfig: {
+                        magnification:
+                          pipelineParameterConfig.pipelineConfig.magnification,
                         config: {
                           stitchingMode: StitchingMode.Auto,
                           centering:
@@ -288,6 +292,8 @@ export const I13RadiographyPipelineConfigurationComponent: React.FC<
                     setPipelineParameterConfig({
                       ...pipelineParameterConfig,
                       pipelineConfig: {
+                        magnification:
+                          pipelineParameterConfig.pipelineConfig.magnification,
                         config: {
                           stitchingMode: StitchingMode.Sweep,
                           loader: { start: 589, stop: 599 },
@@ -302,6 +308,8 @@ export const I13RadiographyPipelineConfigurationComponent: React.FC<
                     setPipelineParameterConfig({
                       ...pipelineParameterConfig,
                       pipelineConfig: {
+                        magnification:
+                          pipelineParameterConfig.pipelineConfig.magnification,
                         config: {
                           stitchingMode: StitchingMode.Fixed,
                           stitching: DEFAULT_SINO_360_TO_180_PARAMETER_VALUES,
