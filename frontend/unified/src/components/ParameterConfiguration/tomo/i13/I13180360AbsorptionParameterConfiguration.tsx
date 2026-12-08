@@ -308,7 +308,7 @@ export const I13180360AbsorptionPipelineConfigurationComponent: React.FC<
             parameters={degreesConfig.parameters}
             setParameters={(params) => {
               setConfig({
-                magnification: config.magnification,
+                ...config,
                 degreesType: CenteringMethodType[180],
                 degreesConfig: {
                   centeringMode: CenteringMode.Auto,
@@ -325,7 +325,7 @@ export const I13180360AbsorptionPipelineConfigurationComponent: React.FC<
               parameters={degreesConfig.parameters.loader}
               setParameters={(params) => {
                 setConfig({
-                  magnification: config.magnification,
+                  ...config,
                   degreesType: CenteringMethodType[180],
                   degreesConfig: {
                     centeringMode: CenteringMode.Sweep,
@@ -342,7 +342,7 @@ export const I13180360AbsorptionPipelineConfigurationComponent: React.FC<
                 parameters={degreesConfig.parameters.center}
                 setParameters={(params) =>
                   setConfig({
-                    magnification: config.magnification,
+                    ...config,
                     degreesType: CenteringMethodType[180],
                     degreesConfig: {
                       centeringMode: CenteringMode.Sweep,
@@ -367,7 +367,7 @@ export const I13180360AbsorptionPipelineConfigurationComponent: React.FC<
             type="number"
             onChange={(e) =>
               setConfig({
-                magnification: config.magnification,
+                ...config,
                 degreesType: CenteringMethodType[180],
                 degreesConfig: {
                   centeringMode: CenteringMode.Fixed,
@@ -392,7 +392,7 @@ export const I13180360AbsorptionPipelineConfigurationComponent: React.FC<
             parameters={degreesConfig.parameters}
             setParameters={(params) => {
               setConfig({
-                magnification: config.magnification,
+                ...config,
                 degreesType: CenteringMethodType[360],
                 degreesConfig: {
                   centeringMode: CenteringMode.Auto,
@@ -411,7 +411,7 @@ export const I13180360AbsorptionPipelineConfigurationComponent: React.FC<
                 parameters={degreesConfig.parameters.loader}
                 setParameters={(params) => {
                   setConfig({
-                    magnification: config.magnification,
+                    ...config,
                     degreesType: CenteringMethodType[360],
                     degreesConfig: {
                       centeringMode: CenteringMode.Sweep,
@@ -435,7 +435,7 @@ export const I13180360AbsorptionPipelineConfigurationComponent: React.FC<
                 parameters={degreesConfig.parameters.stitching}
                 setParameters={(params) =>
                   setConfig({
-                    magnification: config.magnification,
+                    ...config,
                     degreesType: CenteringMethodType[360],
                     degreesConfig: {
                       centeringMode: CenteringMode.Sweep,
@@ -459,7 +459,7 @@ export const I13180360AbsorptionPipelineConfigurationComponent: React.FC<
                 parameters={degreesConfig.parameters.center}
                 setParameters={(params) =>
                   setConfig({
-                    magnification: config.magnification,
+                    ...config,
                     degreesType: CenteringMethodType[360],
                     degreesConfig: {
                       centeringMode: CenteringMode.Sweep,
@@ -488,7 +488,7 @@ export const I13180360AbsorptionPipelineConfigurationComponent: React.FC<
                 parameters={degreesConfig.parameters.stitching}
                 setParameters={(params) =>
                   setConfig({
-                    magnification: config.magnification,
+                    ...config,
                     degreesType: CenteringMethodType[360],
                     degreesConfig: {
                       centeringMode: CenteringMode.Fixed,
@@ -517,7 +517,7 @@ export const I13180360AbsorptionPipelineConfigurationComponent: React.FC<
                 sx={{ marginTop: 1 }}
                 onChange={(e) =>
                   setConfig({
-                    magnification: config.magnification,
+                    ...config,
                     degreesType: CenteringMethodType[360],
                     degreesConfig: {
                       centeringMode: CenteringMode.Fixed,
@@ -574,8 +574,7 @@ export const I13180360AbsorptionPipelineConfigurationComponent: React.FC<
               if (newValue) {
                 if (newValue === "Auto") {
                   setConfig({
-                    magnification: config.magnification,
-                    degreesType: config.degreesType,
+                    ...config,
                     degreesConfig: {
                       centeringMode: CenteringMode.Auto,
                       parameters:
@@ -586,8 +585,7 @@ export const I13180360AbsorptionPipelineConfigurationComponent: React.FC<
                   });
                 } else if (newValue === "Sweep") {
                   setConfig({
-                    magnification: config.magnification,
-                    degreesType: config.degreesType,
+                    ...config,
                     degreesConfig: {
                       centeringMode: CenteringMode.Sweep,
                       parameters:
@@ -598,8 +596,7 @@ export const I13180360AbsorptionPipelineConfigurationComponent: React.FC<
                   });
                 } else {
                   setConfig({
-                    magnification: config.magnification,
-                    degreesType: config.degreesType,
+                    ...config,
                     degreesConfig: {
                       centeringMode: CenteringMode.Fixed,
                       parameters:

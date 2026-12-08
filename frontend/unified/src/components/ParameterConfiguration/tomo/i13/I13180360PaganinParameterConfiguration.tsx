@@ -370,8 +370,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
                 parameters={config.degreesConfig.parameters.loader}
                 setParameters={(params) => {
                   setConfig({
-                    magnification: config.magnification,
-                    degreesType: config.degreesType,
+                    ...config,
                     degreesConfig: {
                       centeringMode: config.degreesConfig.centeringMode,
                       paganinMode: PaganinMode.Sweep,
@@ -397,8 +396,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
                 }
                 setParameters={(sweepParams) => {
                   setConfig({
-                    magnification: config.magnification,
-                    degreesType: config.degreesType,
+                    ...config,
                     degreesConfig: {
                       centeringMode: config.degreesConfig.centeringMode,
                       paganinMode: PaganinMode.Sweep,
@@ -427,8 +425,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
             sx={{ marginBottom: 1 }}
             onChange={(e) =>
               setConfig({
-                magnification: config.magnification,
-                degreesType: config.degreesType,
+                ...config,
                 degreesConfig: {
                   centeringMode: config.degreesConfig.centeringMode,
                   paganinMode: PaganinMode.Fixed,
@@ -453,8 +450,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
             type="number"
             onChange={(e) =>
               setConfig({
-                magnification: config.magnification,
-                degreesType: config.degreesType,
+                ...config,
                 degreesConfig: {
                   centeringMode: config.degreesConfig.centeringMode,
                   paganinMode: config.degreesConfig.paganinMode,
@@ -477,8 +473,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
             type="number"
             onChange={(e) =>
               setConfig({
-                magnification: config.magnification,
-                degreesType: config.degreesType,
+                ...config,
                 degreesConfig: {
                   centeringMode: config.degreesConfig.centeringMode,
                   paganinMode: config.degreesConfig.paganinMode,
@@ -508,7 +503,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
                 parameters={config.degreesConfig.parameters.centering}
                 setParameters={(params) =>
                   setConfig({
-                    magnification: config.magnification,
+                    ...config,
                     degreesType: CenteringMethodType[180],
                     degreesConfig: {
                       centeringMode: CenteringMode.Auto,
@@ -532,7 +527,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
                 type="number"
                 onChange={(e) =>
                   setConfig({
-                    magnification: config.magnification,
+                    ...config,
                     degreesType: CenteringMethodType[180],
                     degreesConfig: {
                       paganinMode: config.degreesConfig.paganinMode,
@@ -558,7 +553,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
                 parameters={config.degreesConfig.parameters.centering}
                 setParameters={(params) => {
                   setConfig({
-                    magnification: config.magnification,
+                    ...config,
                     degreesType: CenteringMethodType[360],
                     degreesConfig: {
                       paganinMode: config.degreesConfig.paganinMode,
@@ -586,7 +581,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
                     parameters={config.degreesConfig.parameters.stitching}
                     setParameters={(params) =>
                       setConfig({
-                        magnification: config.magnification,
+                        ...config,
                         degreesType: CenteringMethodType[360],
                         degreesConfig: {
                           paganinMode: config.degreesConfig.paganinMode,
@@ -616,7 +611,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
                     sx={{ marginTop: 1 }}
                     onChange={(e) =>
                       setConfig({
-                        magnification: config.magnification,
+                        ...config,
                         degreesType: CenteringMethodType[360],
                         degreesConfig: {
                           paganinMode: config.degreesConfig.paganinMode,
@@ -673,8 +668,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
                 if (newValue) {
                   if (newValue === "Fixed") {
                     setConfig({
-                      magnification: config.magnification,
-                      degreesType: config.degreesType,
+                      ...config,
                       degreesConfig: {
                         centeringMode: config.degreesConfig.centeringMode,
                         paganinMode: PaganinMode.Fixed,
@@ -686,8 +680,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
                     });
                   } else {
                     setConfig({
-                      magnification: config.magnification,
-                      degreesType: config.degreesType,
+                      ...config,
                       degreesConfig: {
                         centeringMode: config.degreesConfig.centeringMode,
                         paganinMode: PaganinMode.Sweep,
@@ -741,8 +734,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
               if (newValue) {
                 if (newValue === "Auto") {
                   setConfig({
-                    magnification: config.magnification,
-                    degreesType: config.degreesType,
+                    ...config,
                     degreesConfig: {
                       centeringMode: CenteringMode.Auto,
                       paganinMode: config.degreesConfig.paganinMode,
@@ -758,8 +750,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
                   });
                 } else {
                   setConfig({
-                    magnification: config.magnification,
-                    degreesType: config.degreesType,
+                    ...config,
                     degreesConfig: {
                       centeringMode: CenteringMode.Fixed,
                       paganinMode: config.degreesConfig.paganinMode,
