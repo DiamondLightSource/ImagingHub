@@ -93,7 +93,7 @@ export const I13RadiographyPipelineConfigurationComponent: React.FC<
               setPipelineParameterConfig({
                 pipelineType: RadiographyPipelineType[360],
                 pipelineConfig: {
-                  ...config360,
+                  magnification: config360.magnification,
                   config: {
                     stitchingMode: StitchingMode.Auto,
                     centering: params,
@@ -113,7 +113,6 @@ export const I13RadiographyPipelineConfigurationComponent: React.FC<
                 setPipelineParameterConfig({
                   pipelineType: RadiographyPipelineType[360],
                   pipelineConfig: {
-                    ...config360,
                     magnification: config360.magnification,
                     config: {
                       stitchingMode: StitchingMode.Fixed,
@@ -136,7 +135,7 @@ export const I13RadiographyPipelineConfigurationComponent: React.FC<
                   setPipelineParameterConfig({
                     pipelineType: RadiographyPipelineType[360],
                     pipelineConfig: {
-                      ...config360,
+                      magnification: config360.magnification,
                       config: {
                         ...config360.config,
                         stitchingMode: StitchingMode.Sweep,
@@ -187,7 +186,6 @@ export const I13RadiographyPipelineConfigurationComponent: React.FC<
                 parameters={config360.config.stitching.overlap}
                 setParameters={(params) =>
                   setPipelineParameterConfig({
-                    ...config360,
                     pipelineType: RadiographyPipelineType[360],
                     pipelineConfig: {
                       magnification: config360.magnification,
