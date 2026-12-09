@@ -18,6 +18,11 @@ import {
   I13180360PipelineParameterConfig,
   I13180360PipelineConfigurationComponent,
 } from "./I13180360ParameterConfiguration";
+import {
+  I13RadiographyPipelineConfigurationComponent,
+  I13RadiographyPipelineParameterConfig,
+  RadiographyPipelineType,
+} from "./I13RadiographyParameterConfiguration";
 
 type I13PipelineParameterConfig =
   | {
@@ -27,6 +32,10 @@ type I13PipelineParameterConfig =
   | {
       scanType: (typeof ScanType)[360];
       scanConfig: I13180360PipelineParameterConfig;
+    }
+  | {
+      scanType: (typeof ScanType)["Radiography"];
+      scanConfig: I13RadiographyPipelineParameterConfig;
     };
 
 export const I13ParameterConfiguration: React.FC<TemplateComponentProps> = ({
@@ -56,6 +65,25 @@ export const I13ParameterConfiguration: React.FC<TemplateComponentProps> = ({
     ) {
       return (
         <I13180360PipelineConfigurationComponent
+          visitDirpath={visitDirpath}
+          pipelineParameterConfig={config.scanConfig}
+          setPipelineParameterConfig={(pipelineConfig) => {
+            setConfig({
+              ...config,
+              scanConfig: pipelineConfig,
+            });
+          }}
+          setParameters={(pipelineParams) => {
+            setParameters({
+              config: pipelineParams,
+              output: visitDirpath + outputFolder,
+            });
+          }}
+        />
+      );
+    } else if (config.scanType === ScanType.Radiography) {
+      return (
+        <I13RadiographyPipelineConfigurationComponent
           visitDirpath={visitDirpath}
           pipelineParameterConfig={config.scanConfig}
           setPipelineParameterConfig={(pipelineConfig) => {
@@ -128,7 +156,16 @@ export const I13ParameterConfiguration: React.FC<TemplateComponentProps> = ({
                 });
               } else if (newValue === "Radiography") {
                 // TODO
-                setConfig({ scanType: ScanType.Radiography });
+                setConfig({
+                  scanType: ScanType.Radiography,
+                  scanConfig: {
+                    pipelineType: RadiographyPipelineType[180],
+                    pipelineConfig: {
+                      magnification:
+                        config.scanConfig.pipelineConfig.magnification,
+                    },
+                  },
+                });
               } else {
                 // TODO
                 setConfig({ scanType: ScanType.TXM });
