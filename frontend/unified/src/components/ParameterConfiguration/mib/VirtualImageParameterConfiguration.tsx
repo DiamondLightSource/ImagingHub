@@ -1,11 +1,5 @@
 import React, { FC } from "react";
-import { 
-  Card,
-  Stack, 
-  TextField,
-  Typography,
-  Slider,
- } from "@mui/material";
+import { Card, Stack, TextField, Typography, Slider } from "@mui/material";
 import { useEffect, useState } from "react";
 import { TemplateComponentProps } from "../../../types";
 
@@ -49,7 +43,7 @@ export const VirtualImageConfiguration = ({
       sample_name: sample,
       maskPath: maskPath,
       upperThreshold: upperThreshold,
-      lowerThreshold: lowerThreshold
+      lowerThreshold: lowerThreshold,
     });
   }, [sample, maskPath, upperThreshold, lowerThreshold]);
 
@@ -71,7 +65,9 @@ export const VirtualImageConfiguration = ({
             onChange={(e) => setSample(e.target.value)}
           />
           <TextField
-            label={"Mask path - hot pixel removal (note: the mask has to be within the same visit)"}
+            label={
+              "Mask path - hot pixel removal (note: the mask has to be within the same visit)"
+            }
             value={maskPath}
             onChange={(e) => setMaskPath(e.target.value)}
           />
@@ -79,38 +75,36 @@ export const VirtualImageConfiguration = ({
             Set upper threshold to used to fit a mask to the bright field disc
           </Typography>
           <Slider
-              aria-label="Set Upper Threshold"
-              defaultValue={0.15}
-              getAriaValueText={valueText}
-              valueLabelDisplay="auto"
-              shiftStep={0.01}
-              step={0.01}
-              marks={updateMarks}
-              min={0}
-              max={1}
-              onChange={handleUppperThres}
-            />
+            aria-label="Set Upper Threshold"
+            defaultValue={0.15}
+            getAriaValueText={valueText}
+            valueLabelDisplay="auto"
+            shiftStep={0.01}
+            step={0.01}
+            marks={updateMarks}
+            min={0}
+            max={1}
+            onChange={handleUppperThres}
+          />
           <p></p>
           <p></p>
           <Typography>
             Set lower threshold to used to fit a mask to the bright field disc
           </Typography>
           <Slider
-              aria-label="Set Lower Threshold"
-              defaultValue={0.05}
-              getAriaValueText={valueText}
-              valueLabelDisplay="auto"
-              shiftStep={0.01}
-              step={0.01}
-              marks={updateMarks}
-              min={0}
-              max={1}
-              onChange={handleLowerThres}
-            />
+            aria-label="Set Lower Threshold"
+            defaultValue={0.05}
+            getAriaValueText={valueText}
+            valueLabelDisplay="auto"
+            shiftStep={0.01}
+            step={0.01}
+            marks={updateMarks}
+            min={0}
+            max={1}
+            onChange={handleLowerThres}
+          />
           <p></p>
-            
         </Stack>
-
       </Card>
     </>
   );

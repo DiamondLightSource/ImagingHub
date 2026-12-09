@@ -59,7 +59,7 @@ const TechniqueSelector = ({
               onChange={handleChangeTechnique}
               aria-label="technique-selector"
             >
-              {techniqueList.slice(0,8).map((t) => (
+              {techniqueList.slice(0, 8).map((t) => (
                 <ToggleButton key={t} value={t}>
                   {t}
                 </ToggleButton>
@@ -79,7 +79,7 @@ const TechniqueSelector = ({
               ))}
             </ToggleButtonGroup>
           </>
-          ) : (
+        ) : (
           <>
             <ToggleButtonGroup
               exclusive
@@ -93,7 +93,8 @@ const TechniqueSelector = ({
                 </ToggleButton>
               ))}
             </ToggleButtonGroup>
-          </>)}
+          </>
+        )}
       </FormGroup>
     </Stack>
   );
