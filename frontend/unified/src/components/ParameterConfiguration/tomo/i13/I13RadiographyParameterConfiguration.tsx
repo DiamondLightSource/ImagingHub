@@ -298,80 +298,100 @@ export const I13RadiographyPipelineConfigurationComponent: React.FC<
       case "Sweep":
         return (
           <>
-            <Stack direction="row" spacing={1} alignItems="center">
-              <Typography>Loader / detector Y</Typography>
-              <LoaderParameterConfiguration
-                parameters={config360.config.loader}
-                setParameters={(params) => {
-                  setPipelineParameterConfig({
-                    pipelineType: RadiographyPipelineType[360],
-                    pipelineConfig: {
-                      magnification: config360.magnification,
-                      config: {
-                        stitchingMode: StitchingMode.Sweep,
-                        loader: params,
-                        stitching: config360.config.stitching,
-                      },
-                    },
-                  });
-                }}
-              />
-            </Stack>
-            <Typography>Stitching</Typography>
-            <Stack
-              direction="row"
-              spacing={1}
-              paddingTop={1}
-              alignItems="center"
+            <Card
+              variant="outlined"
+              sx={{
+                mt: 2,
+                p: 2,
+                border: "1px solid #89987880",
+                borderRadius: "4px",
+              }}
             >
-              <Typography>side</Typography>
-              <Sino360To180SideParameterConfiguration
-                side={config360.config.stitching.side}
-                setSide={(side) => {
-                  setPipelineParameterConfig({
-                    pipelineType: RadiographyPipelineType[360],
-                    pipelineConfig: {
-                      magnification: config360.magnification,
-                      config: {
-                        stitchingMode: StitchingMode.Sweep,
-                        loader: config360.config.loader,
-                        stitching: {
-                          overlap: config360.config.stitching.overlap,
-                          side: side,
+              <Stack direction="row" spacing={1} alignItems="center">
+                <Typography>Loader / detector Y</Typography>
+                <LoaderParameterConfiguration
+                  parameters={config360.config.loader}
+                  setParameters={(params) => {
+                    setPipelineParameterConfig({
+                      pipelineType: RadiographyPipelineType[360],
+                      pipelineConfig: {
+                        magnification: config360.magnification,
+                        config: {
+                          stitchingMode: StitchingMode.Sweep,
+                          loader: params,
+                          stitching: config360.config.stitching,
                         },
                       },
-                    },
-                  });
-                }}
-              />
-            </Stack>
-            <Stack
-              direction="row"
-              spacing={1}
-              paddingTop={1}
-              alignItems="center"
+                    });
+                  }}
+                />
+              </Stack>
+            </Card>
+            <Card
+              variant="outlined"
+              sx={{
+                mt: 2,
+                p: 2,
+                border: "1px solid #89987880",
+                borderRadius: "4px",
+              }}
             >
-              <Typography>overlap</Typography>
-              <ParameterSweepConfiguration
-                parameters={config360.config.stitching.overlap}
-                setParameters={(params) =>
-                  setPipelineParameterConfig({
-                    pipelineType: RadiographyPipelineType[360],
-                    pipelineConfig: {
-                      magnification: config360.magnification,
-                      config: {
-                        stitchingMode: StitchingMode.Sweep,
-                        loader: config360.config.loader,
-                        stitching: {
-                          side: config360.config.stitching.side,
-                          overlap: params,
+              <Typography>Stitching</Typography>
+              <Stack
+                direction="row"
+                spacing={1}
+                paddingTop={1}
+                alignItems="center"
+              >
+                <Typography>side</Typography>
+                <Sino360To180SideParameterConfiguration
+                  side={config360.config.stitching.side}
+                  setSide={(side) => {
+                    setPipelineParameterConfig({
+                      pipelineType: RadiographyPipelineType[360],
+                      pipelineConfig: {
+                        magnification: config360.magnification,
+                        config: {
+                          stitchingMode: StitchingMode.Sweep,
+                          loader: config360.config.loader,
+                          stitching: {
+                            overlap: config360.config.stitching.overlap,
+                            side: side,
+                          },
                         },
                       },
-                    },
-                  })
-                }
-              />
-            </Stack>
+                    });
+                  }}
+                />
+              </Stack>
+              <Stack
+                direction="row"
+                spacing={1}
+                paddingTop={1}
+                alignItems="center"
+              >
+                <Typography>overlap</Typography>
+                <ParameterSweepConfiguration
+                  parameters={config360.config.stitching.overlap}
+                  setParameters={(params) =>
+                    setPipelineParameterConfig({
+                      pipelineType: RadiographyPipelineType[360],
+                      pipelineConfig: {
+                        magnification: config360.magnification,
+                        config: {
+                          stitchingMode: StitchingMode.Sweep,
+                          loader: config360.config.loader,
+                          stitching: {
+                            side: config360.config.stitching.side,
+                            overlap: params,
+                          },
+                        },
+                      },
+                    })
+                  }
+                />
+              </Stack>
+            </Card>
           </>
         );
     }
