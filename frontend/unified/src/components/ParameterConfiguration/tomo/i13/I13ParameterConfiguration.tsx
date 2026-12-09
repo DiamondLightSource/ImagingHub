@@ -11,13 +11,18 @@ import {
   OutputFolderConfiguration,
 } from "../methodComponents";
 import { TemplateComponentProps } from "../../../../types";
-import { CenteringMode, PipelineType, ScanType } from "./types";
+import { CenteringMode, Magnification, PipelineType, ScanType } from "./types";
 import {
   DEFAULT_CENTERING_180_AUTO_PARAMETER_VALUES,
   DEFAULT_CENTERING_360_AUTO_PARAMETER_VALUES,
   I13180360PipelineParameterConfig,
   I13180360PipelineConfigurationComponent,
 } from "./I13180360ParameterConfiguration";
+import {
+  I13RadiographyPipelineConfigurationComponent,
+  I13RadiographyPipelineParameterConfig,
+  RadiographyPipelineType,
+} from "./I13RadiographyParameterConfiguration";
 
 type I13PipelineParameterConfig =
   | {
@@ -27,6 +32,10 @@ type I13PipelineParameterConfig =
   | {
       scanType: (typeof ScanType)[360];
       scanConfig: I13180360PipelineParameterConfig;
+    }
+  | {
+      scanType: (typeof ScanType)["Radiography"];
+      scanConfig: I13RadiographyPipelineParameterConfig;
     };
 
 export const I13ParameterConfiguration: React.FC<TemplateComponentProps> = ({
@@ -39,6 +48,7 @@ export const I13ParameterConfiguration: React.FC<TemplateComponentProps> = ({
     scanConfig: {
       pipelineType: PipelineType.Absorption,
       pipelineConfig: {
+        magnification: 1.25,
         degreesType: CenteringMethodType[180],
         degreesConfig: {
           centeringMode: CenteringMode.Auto,
@@ -71,6 +81,25 @@ export const I13ParameterConfiguration: React.FC<TemplateComponentProps> = ({
           }}
         />
       );
+    } else if (config.scanType === ScanType.Radiography) {
+      return (
+        <I13RadiographyPipelineConfigurationComponent
+          visitDirpath={visitDirpath}
+          pipelineParameterConfig={config.scanConfig}
+          setPipelineParameterConfig={(pipelineConfig) => {
+            setConfig({
+              ...config,
+              scanConfig: pipelineConfig,
+            });
+          }}
+          setParameters={(pipelineParams) => {
+            setParameters({
+              config: pipelineParams,
+              output: visitDirpath + outputFolder,
+            });
+          }}
+        />
+      );
     } else {
       return <p>Not implemented</p>;
     }
@@ -78,7 +107,7 @@ export const I13ParameterConfiguration: React.FC<TemplateComponentProps> = ({
 
   useEffect(() => {
     setParameters((prev) => ({ ...prev, output: visitDirpath + outputFolder }));
-  }, [outputFolder]);
+  }, [outputFolder, config]);
 
   return (
     <Stack direction="column" spacing={2} marginBottom={2}>
@@ -99,6 +128,8 @@ export const I13ParameterConfiguration: React.FC<TemplateComponentProps> = ({
                   scanConfig: {
                     pipelineType: PipelineType.Absorption,
                     pipelineConfig: {
+                      magnification:
+                        config.scanConfig.pipelineConfig.magnification,
                       degreesType: CenteringMethodType[180],
                       degreesConfig: {
                         centeringMode: CenteringMode.Auto,
@@ -113,6 +144,8 @@ export const I13ParameterConfiguration: React.FC<TemplateComponentProps> = ({
                   scanConfig: {
                     pipelineType: PipelineType.Absorption,
                     pipelineConfig: {
+                      magnification:
+                        config.scanConfig.pipelineConfig.magnification,
                       degreesType: CenteringMethodType[360],
                       degreesConfig: {
                         centeringMode: CenteringMode.Auto,
@@ -123,7 +156,16 @@ export const I13ParameterConfiguration: React.FC<TemplateComponentProps> = ({
                 });
               } else if (newValue === "Radiography") {
                 // TODO
-                setConfig({ scanType: ScanType.Radiography });
+                setConfig({
+                  scanType: ScanType.Radiography,
+                  scanConfig: {
+                    pipelineType: RadiographyPipelineType[180],
+                    pipelineConfig: {
+                      magnification:
+                        config.scanConfig.pipelineConfig.magnification,
+                    },
+                  },
+                });
               } else {
                 // TODO
                 setConfig({ scanType: ScanType.TXM });
@@ -135,6 +177,70 @@ export const I13ParameterConfiguration: React.FC<TemplateComponentProps> = ({
             <ToggleButton key={val} value={val}>
               {val}
             </ToggleButton>
+          ))}
+        </ToggleButtonGroup>
+      </Stack>
+      <Stack direction="row" spacing={2} display="flex" alignItems="center">
+        <Typography>Magnification</Typography>
+        <ToggleButtonGroup
+          exclusive
+          value={config.scanConfig.pipelineConfig.magnification}
+          aria-label="i13-magnification-toggle"
+          onChange={(
+            _: React.MouseEvent<HTMLElement>,
+            newValue: number | null
+          ) => {
+            if (newValue) {
+              if (newValue === 1.25) {
+                setConfig({
+                  ...config,
+                  scanConfig: {
+                    ...config.scanConfig,
+                    pipelineConfig: {
+                      ...config.scanConfig.pipelineConfig,
+                      magnification: 1.25,
+                    },
+                  },
+                });
+              } else if (newValue === 2) {
+                setConfig({
+                  ...config,
+                  scanConfig: {
+                    ...config.scanConfig,
+                    pipelineConfig: {
+                      ...config.scanConfig.pipelineConfig,
+                      magnification: 2,
+                    },
+                  },
+                });
+              } else if (newValue === 4) {
+                setConfig({
+                  ...config,
+                  scanConfig: {
+                    ...config.scanConfig,
+                    pipelineConfig: {
+                      ...config.scanConfig.pipelineConfig,
+                      magnification: 4,
+                    },
+                  },
+                });
+              } else {
+                setConfig({
+                  ...config,
+                  scanConfig: {
+                    ...config.scanConfig,
+                    pipelineConfig: {
+                      ...config.scanConfig.pipelineConfig,
+                      magnification: 10,
+                    },
+                  },
+                });
+              }
+            }
+          }}
+        >
+          {Magnification.map((mag) => (
+            <ToggleButton key={mag} value={mag}>{`x${mag}`}</ToggleButton>
           ))}
         </ToggleButtonGroup>
       </Stack>
