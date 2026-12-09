@@ -254,21 +254,24 @@ export const I13RadiographyPipelineConfigurationComponent: React.FC<
     switch (config360.config.stitchingMode) {
       case "Auto":
         return (
-          <Centering360ParameterConfiguration
-            parameters={config360.config.centering}
-            setParameters={(params) => {
-              setPipelineParameterConfig({
-                pipelineType: RadiographyPipelineType[360],
-                pipelineConfig: {
-                  magnification: config360.magnification,
-                  config: {
-                    stitchingMode: StitchingMode.Auto,
-                    centering: params,
+          <Stack direction="row" spacing={1} paddingTop={1} alignItems="center">
+            <Typography>Centering</Typography>
+            <Centering360ParameterConfiguration
+              parameters={config360.config.centering}
+              setParameters={(params) => {
+                setPipelineParameterConfig({
+                  pipelineType: RadiographyPipelineType[360],
+                  pipelineConfig: {
+                    magnification: config360.magnification,
+                    config: {
+                      stitchingMode: StitchingMode.Auto,
+                      centering: params,
+                    },
                   },
-                },
-              });
-            }}
-          />
+                });
+              }}
+            />
+          </Stack>
         );
       case "Fixed":
         return (
