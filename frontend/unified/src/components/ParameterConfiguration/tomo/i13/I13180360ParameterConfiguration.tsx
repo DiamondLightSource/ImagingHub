@@ -104,39 +104,8 @@ export const I13180360PipelineConfigurationComponent: React.FC<
   setPipelineParameterConfig,
   setParameters,
 }) => {
-  const [magnification, setMagnification] =
-    useState<(typeof Magnification)[number]>(1.25);
-
   return (
     <>
-      <Stack direction="row" spacing={2} display="flex" alignItems="center">
-        <Typography>Magnification</Typography>
-        <ToggleButtonGroup
-          exclusive
-          value={magnification}
-          aria-label="i13-magnification-toggle"
-          onChange={(
-            _: React.MouseEvent<HTMLElement>,
-            newValue: number | null
-          ) => {
-            if (newValue) {
-              if (newValue === 1.25) {
-                setMagnification(1.25);
-              } else if (newValue === 2) {
-                setMagnification(2);
-              } else if (newValue === 4) {
-                setMagnification(4);
-              } else {
-                setMagnification(10);
-              }
-            }
-          }}
-        >
-          {Magnification.map((mag) => (
-            <ToggleButton key={mag} value={mag}>{`x${mag}`}</ToggleButton>
-          ))}
-        </ToggleButtonGroup>
-      </Stack>
       <Stack direction="row" spacing={2} display="flex" alignItems="center">
         <Typography>Pipeline type</Typography>
         <ToggleButtonGroup
@@ -183,6 +152,8 @@ export const I13180360PipelineConfigurationComponent: React.FC<
                 setPipelineParameterConfig({
                   pipelineType: PipelineType.Absorption,
                   pipelineConfig: {
+                    magnification:
+                      pipelineParameterConfig.pipelineConfig.magnification,
                     degreesType:
                       pipelineParameterConfig.pipelineConfig.degreesType,
                     degreesConfig: {
@@ -244,6 +215,8 @@ export const I13180360PipelineConfigurationComponent: React.FC<
                 setPipelineParameterConfig({
                   pipelineType: PipelineType.Paganin,
                   pipelineConfig: {
+                    magnification:
+                      pipelineParameterConfig.pipelineConfig.magnification,
                     degreesType:
                       pipelineParameterConfig.pipelineConfig.degreesType,
                     degreesConfig: {
@@ -266,7 +239,6 @@ export const I13180360PipelineConfigurationComponent: React.FC<
       </Stack>
       {pipelineParameterConfig.pipelineType === PipelineType.Absorption ? (
         <I13180360AbsorptionPipelineConfigurationComponent
-          magnification={magnification}
           config={pipelineParameterConfig.pipelineConfig}
           setConfig={(degreesConfig) => {
             setPipelineParameterConfig({
@@ -279,7 +251,6 @@ export const I13180360PipelineConfigurationComponent: React.FC<
         />
       ) : (
         <I13180360PaganinPipelineConfigurationComponent
-          magnification={magnification}
           config={pipelineParameterConfig.pipelineConfig}
           setConfig={(degreesConfig) => {
             setPipelineParameterConfig({

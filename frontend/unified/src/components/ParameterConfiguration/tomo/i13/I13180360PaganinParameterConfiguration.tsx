@@ -132,21 +132,22 @@ type I13360PaganinPipelineParameterConfig =
 
 export type I13180360PaganinPipelineParameterConfig =
   | {
+      magnification: (typeof Magnification)[number];
       degreesType: (typeof CenteringMethodType)[180];
       degreesConfig: I13180PaganinPipelineParameterConfig;
     }
   | {
+      magnification: (typeof Magnification)[number];
       degreesType: (typeof CenteringMethodType)[360];
       degreesConfig: I13360PaganinPipelineParameterConfig;
     };
 
 export const I13180360PaganinPipelineConfigurationComponent: React.FC<
   I13180360PipelineConfigurationComponentProps & {
-    magnification: typeof Magnification;
     config: I13180360PaganinPipelineParameterConfig;
     setConfig: (_: I13180360PaganinPipelineParameterConfig) => void;
   }
-> = ({ magnification, config, setConfig, visitDirpath, setParameters }) => {
+> = ({ config, setConfig, visitDirpath, setParameters }) => {
   const generatePipeline = () => {
     const pipeline = [
       {
@@ -186,7 +187,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
         parameters: {
           metadata_path: generateDistortionCorrectionCoefficientsFilepath(
             visitDirpath,
-            magnification
+            config.magnification
           ),
           order: 3,
           mode: "constant",
@@ -282,7 +283,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
         parameters: {
           ratio_delta_beta:
             config.degreesConfig.parameters.paganin.ratioDeltaBeta,
-          pixel_size: 3.25 / magnification,
+          pixel_size: 3.25 / config.magnification,
           distance: config.degreesConfig.parameters.paganin.distance,
           energy: config.degreesConfig.parameters.paganin.energy,
           calculate_padding_value_method: "next_power_of_2",
@@ -369,7 +370,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
                 parameters={config.degreesConfig.parameters.loader}
                 setParameters={(params) => {
                   setConfig({
-                    degreesType: config.degreesType,
+                    ...config,
                     degreesConfig: {
                       centeringMode: config.degreesConfig.centeringMode,
                       paganinMode: PaganinMode.Sweep,
@@ -395,7 +396,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
                 }
                 setParameters={(sweepParams) => {
                   setConfig({
-                    degreesType: config.degreesType,
+                    ...config,
                     degreesConfig: {
                       centeringMode: config.degreesConfig.centeringMode,
                       paganinMode: PaganinMode.Sweep,
@@ -424,7 +425,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
             sx={{ marginBottom: 1 }}
             onChange={(e) =>
               setConfig({
-                degreesType: config.degreesType,
+                ...config,
                 degreesConfig: {
                   centeringMode: config.degreesConfig.centeringMode,
                   paganinMode: PaganinMode.Fixed,
@@ -449,7 +450,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
             type="number"
             onChange={(e) =>
               setConfig({
-                degreesType: config.degreesType,
+                ...config,
                 degreesConfig: {
                   centeringMode: config.degreesConfig.centeringMode,
                   paganinMode: config.degreesConfig.paganinMode,
@@ -472,7 +473,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
             type="number"
             onChange={(e) =>
               setConfig({
-                degreesType: config.degreesType,
+                ...config,
                 degreesConfig: {
                   centeringMode: config.degreesConfig.centeringMode,
                   paganinMode: config.degreesConfig.paganinMode,
@@ -502,6 +503,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
                 parameters={config.degreesConfig.parameters.centering}
                 setParameters={(params) =>
                   setConfig({
+                    ...config,
                     degreesType: CenteringMethodType[180],
                     degreesConfig: {
                       centeringMode: CenteringMode.Auto,
@@ -525,6 +527,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
                 type="number"
                 onChange={(e) =>
                   setConfig({
+                    ...config,
                     degreesType: CenteringMethodType[180],
                     degreesConfig: {
                       paganinMode: config.degreesConfig.paganinMode,
@@ -550,6 +553,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
                 parameters={config.degreesConfig.parameters.centering}
                 setParameters={(params) => {
                   setConfig({
+                    ...config,
                     degreesType: CenteringMethodType[360],
                     degreesConfig: {
                       paganinMode: config.degreesConfig.paganinMode,
@@ -577,6 +581,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
                     parameters={config.degreesConfig.parameters.stitching}
                     setParameters={(params) =>
                       setConfig({
+                        ...config,
                         degreesType: CenteringMethodType[360],
                         degreesConfig: {
                           paganinMode: config.degreesConfig.paganinMode,
@@ -606,6 +611,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
                     sx={{ marginTop: 1 }}
                     onChange={(e) =>
                       setConfig({
+                        ...config,
                         degreesType: CenteringMethodType[360],
                         degreesConfig: {
                           paganinMode: config.degreesConfig.paganinMode,
@@ -629,7 +635,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
 
   useEffect(() => {
     setParameters(generatePipeline());
-  }, [magnification, config]);
+  }, [config]);
 
   return (
     <>
@@ -662,7 +668,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
                 if (newValue) {
                   if (newValue === "Fixed") {
                     setConfig({
-                      degreesType: config.degreesType,
+                      ...config,
                       degreesConfig: {
                         centeringMode: config.degreesConfig.centeringMode,
                         paganinMode: PaganinMode.Fixed,
@@ -674,7 +680,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
                     });
                   } else {
                     setConfig({
-                      degreesType: config.degreesType,
+                      ...config,
                       degreesConfig: {
                         centeringMode: config.degreesConfig.centeringMode,
                         paganinMode: PaganinMode.Sweep,
@@ -728,7 +734,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
               if (newValue) {
                 if (newValue === "Auto") {
                   setConfig({
-                    degreesType: config.degreesType,
+                    ...config,
                     degreesConfig: {
                       centeringMode: CenteringMode.Auto,
                       paganinMode: config.degreesConfig.paganinMode,
@@ -744,7 +750,7 @@ export const I13180360PaganinPipelineConfigurationComponent: React.FC<
                   });
                 } else {
                   setConfig({
-                    degreesType: config.degreesType,
+                    ...config,
                     degreesConfig: {
                       centeringMode: CenteringMode.Fixed,
                       paganinMode: config.degreesConfig.paganinMode,

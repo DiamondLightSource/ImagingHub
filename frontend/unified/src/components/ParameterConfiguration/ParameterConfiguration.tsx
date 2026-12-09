@@ -155,7 +155,8 @@ export const ParameterConfiguration: React.FC<ParameterConfigurationProps> = ({
           <Stack direction="row" spacing={1} alignItems="center">
             <Button
               disabled={
-                !parameterConfigurationComponent || scanIds.length === 0
+                !parameterConfigurationComponent ||
+                (scanIds.length === 0 && beamline !== "i14")
               }
               variant="contained"
               color="primary"
@@ -163,7 +164,7 @@ export const ParameterConfiguration: React.FC<ParameterConfigurationProps> = ({
             >
               Submit job
             </Button>
-            {scanIds.length === 0 && (
+            {scanIds.length === 0 && beamline !== "i14" && (
               <FormHelperText error={true}>Please select a scan</FormHelperText>
             )}
           </Stack>
