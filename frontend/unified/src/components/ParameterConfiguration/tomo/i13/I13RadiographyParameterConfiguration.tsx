@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Magnification } from "./types";
 import {
   Centering360ParameterConfiguration,
@@ -18,6 +19,7 @@ import {
 } from "@mui/material";
 import { DEFAULT_CENTERING_360_AUTO_PARAMETER_VALUES } from "./I13180360ParameterConfiguration";
 import { DEFAULT_SINO_360_TO_180_PARAMETER_VALUES } from "./I13180360PaganinParameterConfiguration";
+import { generateDistortionCorrectionCoefficientsFilepath } from "./utils";
 
 const RadiographyPipelineType = {
   180: "180",
@@ -80,7 +82,172 @@ export type I13RadiographyPipelineConfigurationComponentProps = {
 
 export const I13RadiographyPipelineConfigurationComponent: React.FC<
   I13RadiographyPipelineConfigurationComponentProps
-> = ({ pipelineParameterConfig, setPipelineParameterConfig }) => {
+> = ({
+  pipelineParameterConfig,
+  setPipelineParameterConfig,
+  visitDirpath,
+  setParameters,
+}) => {
+  const generatePipeline = () => {
+    const pipeline = [
+      {
+        method: "standard_tomo",
+        module_path: "httomo.data.hdf.loaders",
+        parameters: {
+          data_path: "auto",
+          image_key_path: "auto",
+          rotation_angles: "auto",
+          preview: null,
+          darks: null,
+          flats: null,
+          continuous_scan_subset: null,
+        },
+      },
+      {
+        method: "remove_outlier",
+        module_path: "httomolibgpu.misc.corr",
+        parameters: {
+          kernel_size: 3,
+          dif: 1000,
+        },
+      },
+      {
+        method: "dark_flat_field_correction",
+        module_path: "httomolibgpu.prep.normalize",
+        parameters: {
+          flats_multiplier: 1,
+          darks_multiplier: 1,
+          upper_bound: null,
+          lower_bound: null,
+        },
+      },
+      {
+        method: "distortion_correction_proj_discorpy",
+        module_path: "httomolibgpu.prep.alignment",
+        parameters: {
+          metadata_path: generateDistortionCorrectionCoefficientsFilepath(
+            visitDirpath,
+            pipelineParameterConfig.pipelineConfig.magnification
+          ),
+          order: 3,
+          mode: "constant",
+        },
+      },
+    ];
+
+    if (
+      pipelineParameterConfig.pipelineType === RadiographyPipelineType[360] &&
+      pipelineParameterConfig.pipelineConfig.config.stitchingMode ===
+        StitchingMode.Sweep
+    ) {
+      pipeline[0]["parameters"]["preview"] = {
+        detector_y: pipelineParameterConfig.pipelineConfig.config.loader,
+      };
+    }
+
+    const stripeRemovalMethod = {
+      method: "remove_stripe_based_sorting",
+      module_path: "httomolibgpu.prep.stripe",
+      parameters: {
+        size: 11,
+        dim: 1,
+      },
+    };
+
+    if (pipelineParameterConfig.pipelineType === RadiographyPipelineType[180]) {
+      pipeline.push(stripeRemovalMethod);
+    }
+
+    if (pipelineParameterConfig.pipelineType === RadiographyPipelineType[360]) {
+      const sino360To180Method = {
+        method: "sino_360_to_180",
+        module_path: "httomolibgpu.misc.morph",
+        parameters: {
+          overlap: "${{centering.side_outputs.overlap}}",
+          side: "${{centering.side_outputs.side}}",
+        },
+      };
+
+      if (
+        pipelineParameterConfig.pipelineConfig.config.stitchingMode ===
+        StitchingMode.Auto
+      ) {
+        pipeline.push(
+          {
+            method: "find_center_360",
+            module_path: "httomolibgpu.recon.rotation",
+            parameters: {
+              ind: "mid",
+              win_width:
+                pipelineParameterConfig.pipelineConfig.config.centering
+                  .winWidth,
+              side: pipelineParameterConfig.pipelineConfig.config.centering
+                .side,
+              denoise: true,
+              norm: false,
+              use_overlap: false,
+            },
+            id: "centering",
+            side_outputs: {
+              cor: "centre_of_rotation",
+              overlap: "overlap",
+              side: "side",
+              overlap_position: "overlap_position",
+            },
+          },
+          sino360To180Method
+        );
+      } else if (
+        pipelineParameterConfig.pipelineConfig.config.stitchingMode ===
+          StitchingMode.Fixed ||
+        pipelineParameterConfig.pipelineConfig.config.stitchingMode ===
+          StitchingMode.Sweep
+      ) {
+        pipeline.push({
+          ...sino360To180Method,
+          parameters: {
+            overlap:
+              pipelineParameterConfig.pipelineConfig.config.stitching.overlap,
+            side: pipelineParameterConfig.pipelineConfig.config.stitching.side,
+          },
+        });
+      }
+
+      if (
+        pipelineParameterConfig.pipelineConfig.config.stitchingMode ===
+          StitchingMode.Auto ||
+        pipelineParameterConfig.pipelineConfig.config.stitchingMode ===
+          StitchingMode.Fixed
+      ) {
+        pipeline.push(stripeRemovalMethod);
+      }
+    }
+
+    pipeline.push(
+      {
+        method: "minus_log",
+        module_path: "httomolibgpu.prep.normalize",
+        parameters: {},
+      },
+      {
+        method: "save_to_images",
+        module_path: "httomolib.misc.images",
+        parameters: {
+          subfolder_name: "images",
+          axis: "auto",
+          file_format: "tif",
+          asynchronous: true,
+        },
+      }
+    );
+
+    return pipeline;
+  };
+
+  useEffect(() => {
+    setParameters(generatePipeline());
+  }, [pipelineParameterConfig]);
+
   const display360Configurator = (
     config360: I13Radiography360PipelineParameterConfig
   ) => {
