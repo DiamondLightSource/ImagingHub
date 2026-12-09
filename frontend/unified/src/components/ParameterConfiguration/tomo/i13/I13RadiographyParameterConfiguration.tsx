@@ -12,6 +12,7 @@ import {
   SweepParameters,
 } from "../methodComponents";
 import {
+  Card,
   Stack,
   ToggleButton,
   ToggleButtonGroup,
@@ -422,82 +423,99 @@ export const I13RadiographyPipelineConfigurationComponent: React.FC<
       </Stack>
       {pipelineParameterConfig.pipelineType ===
         RadiographyPipelineType[360] && (
-        <Stack
-          direction="row"
-          spacing={2}
-          display="flex"
-          alignItems="center"
-          marginBottom={1}
+        <Card
+          variant="outlined"
+          sx={{
+            mb: 2,
+            p: 2,
+            border: "1px solid #89987880",
+            borderRadius: "4px",
+          }}
         >
-          <Stack direction="row" spacing={2} display="flex" alignItems="center">
-            <Typography>Stitching mode</Typography>
-            <ToggleButtonGroup
-              exclusive
-              value={
-                pipelineParameterConfig.pipelineConfig.config.stitchingMode
-              }
-              aria-label="i13-radiography-360-stitching-mode-toggle"
-              onChange={(
-                _: React.MouseEvent<HTMLElement>,
-                newValue: string | null
-              ) => {
-                if (newValue) {
-                  if (newValue === "Auto") {
-                    setPipelineParameterConfig({
-                      ...pipelineParameterConfig,
-                      pipelineConfig: {
-                        magnification:
-                          pipelineParameterConfig.pipelineConfig.magnification,
-                        config: {
-                          stitchingMode: StitchingMode.Auto,
-                          centering:
-                            DEFAULT_CENTERING_360_AUTO_PARAMETER_VALUES,
-                        },
-                      },
-                    });
-                  } else if (newValue === "Sweep") {
-                    setPipelineParameterConfig({
-                      ...pipelineParameterConfig,
-                      pipelineConfig: {
-                        magnification:
-                          pipelineParameterConfig.pipelineConfig.magnification,
-                        config: {
-                          stitchingMode: StitchingMode.Sweep,
-                          loader: { start: 589, stop: 599 },
-                          stitching: {
-                            side: DEFAULT_SINO_360_TO_180_PARAMETER_VALUES.side,
-                            overlap: { start: 1000, stop: 1050, step: 5 },
+          <Stack
+            direction="row"
+            spacing={2}
+            display="flex"
+            alignItems="center"
+            marginBottom={1}
+          >
+            <Stack
+              direction="row"
+              spacing={2}
+              display="flex"
+              alignItems="center"
+            >
+              <Typography>Stitching mode</Typography>
+              <ToggleButtonGroup
+                exclusive
+                value={
+                  pipelineParameterConfig.pipelineConfig.config.stitchingMode
+                }
+                aria-label="i13-radiography-360-stitching-mode-toggle"
+                onChange={(
+                  _: React.MouseEvent<HTMLElement>,
+                  newValue: string | null
+                ) => {
+                  if (newValue) {
+                    if (newValue === "Auto") {
+                      setPipelineParameterConfig({
+                        ...pipelineParameterConfig,
+                        pipelineConfig: {
+                          magnification:
+                            pipelineParameterConfig.pipelineConfig
+                              .magnification,
+                          config: {
+                            stitchingMode: StitchingMode.Auto,
+                            centering:
+                              DEFAULT_CENTERING_360_AUTO_PARAMETER_VALUES,
                           },
                         },
-                      },
-                    });
-                  } else {
-                    setPipelineParameterConfig({
-                      ...pipelineParameterConfig,
-                      pipelineConfig: {
-                        magnification:
-                          pipelineParameterConfig.pipelineConfig.magnification,
-                        config: {
-                          stitchingMode: StitchingMode.Fixed,
-                          stitching: DEFAULT_SINO_360_TO_180_PARAMETER_VALUES,
+                      });
+                    } else if (newValue === "Sweep") {
+                      setPipelineParameterConfig({
+                        ...pipelineParameterConfig,
+                        pipelineConfig: {
+                          magnification:
+                            pipelineParameterConfig.pipelineConfig
+                              .magnification,
+                          config: {
+                            stitchingMode: StitchingMode.Sweep,
+                            loader: { start: 589, stop: 599 },
+                            stitching: {
+                              side: DEFAULT_SINO_360_TO_180_PARAMETER_VALUES.side,
+                              overlap: { start: 1000, stop: 1050, step: 5 },
+                            },
+                          },
                         },
-                      },
-                    });
+                      });
+                    } else {
+                      setPipelineParameterConfig({
+                        ...pipelineParameterConfig,
+                        pipelineConfig: {
+                          magnification:
+                            pipelineParameterConfig.pipelineConfig
+                              .magnification,
+                          config: {
+                            stitchingMode: StitchingMode.Fixed,
+                            stitching: DEFAULT_SINO_360_TO_180_PARAMETER_VALUES,
+                          },
+                        },
+                      });
+                    }
                   }
-                }
-              }}
-            >
-              {Object.keys(StitchingMode).map((val) => (
-                <ToggleButton key={val} value={val}>
-                  {val}
-                </ToggleButton>
-              ))}
-            </ToggleButtonGroup>
+                }}
+              >
+                {Object.keys(StitchingMode).map((val) => (
+                  <ToggleButton key={val} value={val}>
+                    {val}
+                  </ToggleButton>
+                ))}
+              </ToggleButtonGroup>
+            </Stack>
           </Stack>
-        </Stack>
+          {display360Configurator(pipelineParameterConfig.pipelineConfig)}
+        </Card>
       )}
-      {pipelineParameterConfig.pipelineType === RadiographyPipelineType[360] &&
-        display360Configurator(pipelineParameterConfig.pipelineConfig)}
     </>
   );
 };
