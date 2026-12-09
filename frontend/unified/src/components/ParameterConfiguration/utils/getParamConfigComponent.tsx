@@ -50,7 +50,7 @@ export const getParamConfigComponent = (
       ),
     },
     [Technique.E02]: {
-      "e02-virtual-image-auto": (
+      "e02-virtual-image-sample": (
         <VirtualImageConfiguration setParameters={setTemplateParameters} />
       ),
     },
