@@ -88,7 +88,7 @@ export const VirtualImageConfiguration = ({
           <p></p>
           <p></p>
           <Typography>
-            Set lower threshold to used to fit a mask to the bright field disc
+            Set lower threshold used to fit a mask to the bright field disc
           </Typography>
           <Slider
             aria-label="Set Lower Threshold"
