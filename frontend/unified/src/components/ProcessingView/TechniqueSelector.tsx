@@ -51,18 +51,48 @@ const TechniqueSelector = ({
           }
           label="Show all"
         />
-        <ToggleButtonGroup
-          exclusive
-          value={technique}
-          onChange={handleChangeTechnique}
-          aria-label="technique-selector"
-        >
-          {techniqueList.map((t) => (
-            <ToggleButton key={t} value={t}>
-              {t}
-            </ToggleButton>
-          ))}
-        </ToggleButtonGroup>
+        {showAllTechniques ? (
+          <>
+            <ToggleButtonGroup
+              exclusive
+              value={technique}
+              onChange={handleChangeTechnique}
+              aria-label="technique-selector"
+            >
+              {techniqueList.slice(0, 8).map((t) => (
+                <ToggleButton key={t} value={t}>
+                  {t}
+                </ToggleButton>
+              ))}
+            </ToggleButtonGroup>
+
+            <ToggleButtonGroup
+              exclusive
+              value={technique}
+              onChange={handleChangeTechnique}
+              aria-label="technique-selector"
+            >
+              {techniqueList.slice(8).map((t) => (
+                <ToggleButton key={t} value={t}>
+                  {t}
+                </ToggleButton>
+              ))}
+            </ToggleButtonGroup>
+          </>
+        ) : (
+          <ToggleButtonGroup
+            exclusive
+            value={technique}
+            onChange={handleChangeTechnique}
+            aria-label="technique-selector"
+          >
+            {techniqueList.map((t) => (
+              <ToggleButton key={t} value={t}>
+                {t}
+              </ToggleButton>
+            ))}
+          </ToggleButtonGroup>
+        )}
       </FormGroup>
     </Stack>
   );
