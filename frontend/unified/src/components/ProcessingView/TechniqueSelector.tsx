@@ -80,20 +80,18 @@ const TechniqueSelector = ({
             </ToggleButtonGroup>
           </>
         ) : (
-          <>
-            <ToggleButtonGroup
-              exclusive
-              value={technique}
-              onChange={handleChangeTechnique}
-              aria-label="technique-selector"
-            >
-              {techniqueList.map((t) => (
-                <ToggleButton key={t} value={t}>
-                  {t}
-                </ToggleButton>
-              ))}
-            </ToggleButtonGroup>
-          </>
+          <ToggleButtonGroup
+            exclusive
+            value={technique}
+            onChange={handleChangeTechnique}
+            aria-label="technique-selector"
+          >
+            {techniqueList.map((t) => (
+              <ToggleButton key={t} value={t}>
+                {t}
+              </ToggleButton>
+            ))}
+          </ToggleButtonGroup>
         )}
       </FormGroup>
     </Stack>
