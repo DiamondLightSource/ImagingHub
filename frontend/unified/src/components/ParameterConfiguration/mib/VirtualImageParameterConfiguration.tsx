@@ -71,7 +71,7 @@ export const VirtualImageConfiguration = ({
             helperText="note: the mask has to be within the same visit"
           />
           <Typography>
-            Set upper threshold to used to fit a mask to the bright field disc
+            Set upper threshold used to fit a mask to the bright field disc
           </Typography>
           <Slider
             aria-label="Set Upper Threshold"
