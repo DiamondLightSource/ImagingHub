@@ -65,11 +65,10 @@ export const VirtualImageConfiguration = ({
             onChange={(e) => setSample(e.target.value)}
           />
           <TextField
-            label={
-              "Mask path - hot pixel removal (note: the mask has to be within the same visit)"
-            }
+            label={"Mask path - hot pixel removal"}
             value={maskPath}
             onChange={(e) => setMaskPath(e.target.value)}
+            helperText="note: the mask has to be within the same visit"
           />
           <Typography>
             Set upper threshold to used to fit a mask to the bright field disc
