@@ -1,7 +1,6 @@
 /* From https://github.com/DiamondLightSource/workflows */
 
-import { RawScanRange } from "./ScanRangeInput";
-import { ScanRange } from "./types";
+import { RawScanRange, ScanRange } from "./types";
 
 export const isStrictPositiveInteger = (value: string): boolean =>
   /^\d+$/.test(value) && Number(value) >= 0;

@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import DynamicArray from "./../../../../../shared_components/DynamicArray";
 import MultiScan from "./../../../../../shared_components/MultiScan";
-import { validateScanRange } from "./../../../../../shared_components/utils";
+import { validateScanRange } from "./../../../../../shared_components/utils/validation";
 
 import type { MultiScanArray } from "./../../../../../shared_components/types";
 import type { TemplateComponentProps } from "./../../../types";
