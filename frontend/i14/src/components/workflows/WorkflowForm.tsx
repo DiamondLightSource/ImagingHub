@@ -51,8 +51,7 @@ export const WorkflowForm: FC = () => {
     data.technique
   );
 
-  const handleToggleChange = (_, newValue) => {
-    if (!newValue) return;
+  const handleToggleChange = (newValue: string) => {
     const filteredTemplates = getFilteredTemplates(newValue);
     setData((prev) => ({
       ...prev,
@@ -117,15 +116,15 @@ export const WorkflowForm: FC = () => {
               label="Template"
               value={data.template}
               options={filteredTemplateOptions}
-              onChange={(e) =>
-                setData((prev) => ({ ...prev, template: e.target.value }))
+              onChange={(value) =>
+                setData((prev) => ({ ...prev, template: value }))
               }
             />
 
             <UserVisits
               value={data.visit}
-              onChange={(e) =>
-                setData((prev) => ({ ...prev, visit: e.target.value }))
+              onChange={(value) =>
+                setData((prev) => ({ ...prev, visit: value }))
               }
               onInitialValue={(value) =>
                 setData((prev) => ({ ...prev, visit: value }))
@@ -180,7 +179,7 @@ export const WorkflowForm: FC = () => {
 
             {["xrf-tomography", "xanes"].includes(data.template) && (
               <ElementSelect
-                title="Transition to Align"
+                title="Element to Align"
                 info="Line group to be used for tracking"
                 value={data.elementToAlign}
                 onChange={(value) =>
@@ -198,8 +197,7 @@ export const WorkflowForm: FC = () => {
                   desc="The method to use for alignment"
                   value={data.method}
                   options={methodOptions}
-                  onChange={(_, newValue) => {
-                    if (newValue === null) return; // Prevent an unselected state
+                  onChange={(newValue) => {
                     setData((prev) => ({ ...prev, method: newValue }));
                   }}
                 />
@@ -208,8 +206,7 @@ export const WorkflowForm: FC = () => {
                     <OptionToggle
                       value={data.brute}
                       options={bruteOptions}
-                      onChange={(_, newValue) => {
-                        if (newValue === null) return;
+                      onChange={(newValue) => {
                         setData((prev) => ({ ...prev, brute: newValue }));
                       }}
                     />
