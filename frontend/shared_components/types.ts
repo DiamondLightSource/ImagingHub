@@ -19,7 +19,7 @@ type RawScanRange = {
   excluded?: string;
 };
 
-type MultiScanArray = ({ id: number } & ScanRange)[];
+type MultiScanArrayT = ({ id: number } & RawScanRange)[];
 
 type GridPanel = (string | null)[][];
 
