@@ -41,18 +41,18 @@ const Dashboard: React.FC = () => {
         <AppCard
           name="Post Processing"
           desc="Imaging data post-processing"
-          linkTarget="post-processing"
+          linkTarget="/post-processing"
         />
         <AppCard
           name="Tomography"
           desc="Web app for HTTomo"
-          linkTarget="tomography"
+          linkTarget="/tomography"
         />
-        <AppCard name="I14" desc="I14 workflow submission" linkTarget="i14" />
+        <AppCard name="I14" desc="I14 workflow submission" linkTarget="/i14" />
         <AppCard
           name="ePSIC"
           desc="ePSIC workflow submission"
-          linkTarget="ePSIC"
+          linkTarget="/ePSIC"
         />
       </Grid>
     </Container>
