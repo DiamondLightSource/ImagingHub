@@ -16,7 +16,7 @@ type Props = {
   label: string;
   value: string;
   options: Option[];
-  onChange: (e: SelectChangeEvent<string>) => void;
+  onChange: (value: string) => void;
 };
 
 const OptionSelect: FC<Props> = ({ label, value, options, onChange }) => {
@@ -33,7 +33,7 @@ const OptionSelect: FC<Props> = ({ label, value, options, onChange }) => {
           label={label}
           size="small"
           value={value}
-          onChange={onChange}
+          onChange={(e) => onChange(e.target.value)}
           sx={{ minWidth: "170px" }}
         >
           <option value="" disabled>
