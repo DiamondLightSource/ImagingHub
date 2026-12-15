@@ -8,24 +8,15 @@ export const VirtualImageConfiguration = ({
 }: TemplateComponentProps) => {
   const [sample, setSample] = useState<string>("");
   const [maskPath, setMaskPath] = useState<string>("");
-  const [upperThreshold, setUpperThreshold] = useState<number>(0.15);
-  const [lowerThreshold, setLowerThreshold] = useState<number>(0.05);
-
-  const [mibIndex, setmibIndex] = useState(0);
-  const mibMethods = ["Auto", "None", "Fly-back", "By known shape"];
-  const mibPyMethods = [
-    "--auto-reshape",
-    "--no-reshaping",
-    "--use-fly-back",
-    "--known-shape",
-  ];
+  const [thresholdLower, setThresholdLower] = useState<number>(0.15);
+  const [thresholdUpper, setThresholdUpper] = useState<number>(0.05);
 
   const handleUppperThres = (event: Event, newValue: number) => {
-    setUpperThreshold(newValue);
+    setThresholdUpper(newValue);
   };
 
   const handleLowerThres = (event: Event, newValue: number) => {
-    setLowerThreshold(newValue);
+    setThresholdLower(newValue);
   };
 
   const updateMarks = [
@@ -42,10 +33,10 @@ export const VirtualImageConfiguration = ({
     setParameters({
       sample_name: sample,
       maskPath: maskPath,
-      upperThreshold: upperThreshold,
-      lowerThreshold: lowerThreshold,
+      thresholdUpper: thresholdUpper,
+      thresholdLower: thresholdLower,
     });
-  }, [sample, maskPath, upperThreshold, lowerThreshold]);
+  }, [sample, maskPath, thresholdUpper, thresholdLower]);
 
   return (
     <>

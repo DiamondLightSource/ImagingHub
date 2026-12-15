@@ -31,14 +31,27 @@ export const AzimuthalVarianceConfiguration = ({
 
   useEffect(() => {
     setParameters({
-      sample_name: sample,
+      sample: sample,
       timestamp: timeStamp,
       calib_path: calibPath,
       maskpath: maskPath,
       origin_method: originMethods[methodsIndex],
       crop_q: cropQ,
+      bin_factor: binning,
+      hot_pix_thresh: hotPixelThrshold,
+      peak_finding_minAbsoluteIntensity: braggDiskMin,
     });
-  }, [sample, timeStamp, calibPath, maskPath]);
+  }, [
+    sample,
+    timeStamp,
+    calibPath,
+    maskPath,
+    originMethods[methodsIndex],
+    cropQ,
+    binning,
+    hotPixelThrshold,
+    braggDiskMin,
+  ]);
 
   const [listState, setliststate] = React.useState<null | HTMLElement>(null);
   const open = Boolean(listState);
