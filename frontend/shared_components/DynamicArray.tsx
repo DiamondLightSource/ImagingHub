@@ -69,7 +69,7 @@ const DynamicArray = <Item extends IdentifiableItem>({
               key={item.id}
               direction="row"
               spacing={2}
-              alignItems="center"
+              alignItems="flex-start"
             >
               {renderItem(item, handleUpdate)}
 

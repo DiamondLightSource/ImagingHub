@@ -4,7 +4,6 @@ import { InstrumentSessionQuery } from "./graphql/__generated__/InstrumentSessio
 import { SchemaConfig } from "./beamline.config";
 
 const Technique = {
-  Dpc: "Dpc",
   E02: "E02",
   Dpc: "DPC",
   Nbed: "Nbed",

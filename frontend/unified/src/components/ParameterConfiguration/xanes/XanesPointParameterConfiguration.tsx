@@ -1,28 +1,35 @@
-import { useEffect, useState } from "react";
+import DirField from "./../../../../../shared_components/DirField";
+import ElementSelect from "./../../../../../shared_components/ElementSelect";
+import LayoutCard from "./../../../../../shared_components/LayoutCard";
+import NumberField from "./../../../../../shared_components/NumberField";
+import { useFormData } from "./../../../../../shared_components/utils/utils";
 
-import ElementField from "./../base/ElementField";
-import LayoutCard from "./../base/LayoutCard";
-import NumberField from "./../base/NumberField";
-import VisitDirField from "./../base/VisitDirField";
+import { xanesPointDefaults } from "./../i14FormData/defaults";
+import { xanesPointToSubmit } from "./../i14FormData/parametersToSubmit";
 
 import type { TemplateComponentProps } from "./../../../types";
 
-export const XanesPointParameterConfiguration = (
-  props: TemplateComponentProps
-) => {
+export const XanesPointParameterConfiguration = ({
+  setParameters,
+  visitDirpath,
+}: TemplateComponentProps) => {
+  const { field } = useFormData(
+    xanesPointDefaults,
+    xanesPointToSubmit(visitDirpath),
+    setParameters
+  );
   return (
     <LayoutCard>
-      <NumberField {...props} label="Scan Number" parameterName="scanNumber" />
-      <ElementField
-        {...props}
+      <NumberField label="Scan Number" {...field("scanNumber")} />
+      <ElementSelect
         title="Edge Element"
         info="Line group to be aligned"
-        parameterNames={["edgeElement", "edgeTransition"]}
+        {...field("edgeElement")}
       />
-      <VisitDirField
-        {...props}
+      <DirField
         label="Output folder"
-        parameterName="outputFolder"
+        path={`${visitDirpath}`}
+        {...field("outputFolder")}
       />
     </LayoutCard>
   );

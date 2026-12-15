@@ -1,22 +1,34 @@
-import LayoutCard from "./../base/LayoutCard";
-import MultiScanField from "./../base/MultiScanField";
-import VisitDirField from "./../base/VisitDirField";
+import DirField from "./../../../../../shared_components/DirField";
+import LayoutCard from "./../../../../../shared_components/LayoutCard";
+import MultiScanArray from "./../../../../../shared_components/MultiScanArray";
+import { useFormData } from "./../../../../../shared_components/utils/utils";
+
+import { xrdDefaults } from "./../i14FormData/defaults";
+import { xrdToSubmit } from "./../i14FormData/parametersToSubmit";
 
 import type { TemplateComponentProps } from "./../../../types";
 
-export const Xrd2dParameterConfiguration = (props: TemplateComponentProps) => {
+export const Xrd2dParameterConfiguration = ({
+  setParameters,
+  visitDirpath,
+}: TemplateComponentProps) => {
+  const { field } = useFormData(
+    xrdDefaults,
+    xrdToSubmit(visitDirpath),
+    setParameters
+  );
   return (
     <LayoutCard>
-      <MultiScanField {...props} />
-      <VisitDirField
-        {...props}
+      <MultiScanArray {...field("scans")} />
+      <DirField
         label="Config folder"
-        parameterName="xrdProcessConfigUpload"
+        path={`${visitDirpath}`}
+        {...field("xrdProcessConfigUpload")}
       />
-      <VisitDirField
-        {...props}
+      <DirField
         label="Output folder"
-        parameterName="outputFolder"
+        path={`${visitDirpath}`}
+        {...field("outputFolder")}
       />
     </LayoutCard>
   );

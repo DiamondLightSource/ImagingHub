@@ -1,17 +1,29 @@
-import LayoutCard from "./../base/LayoutCard";
-import VisitDirField from "./../base/VisitDirField";
-import MultiScanField from "./../base/MultiScanField";
+import DirField from "./../../../../../shared_components/DirField";
+import LayoutCard from "./../../../../../shared_components/LayoutCard";
+import MultiScanArray from "./../../../../../shared_components/MultiScanArray";
+import { useFormData } from "./../../../../../shared_components/utils/utils";
+
+import { baseDefaults } from "./../i14FormData/defaults";
+import { baseToSubmit } from "./../i14FormData/parametersToSubmit";
 
 import type { TemplateComponentProps } from "./../../../types";
 
-export const DpcParameterConfiguration = (props: TemplateComponentProps) => {
+export const DpcParameterConfiguration = ({
+  setParameters,
+  visitDirpath,
+}: TemplateComponentProps) => {
+  const { field } = useFormData(
+    baseDefaults,
+    baseToSubmit(visitDirpath),
+    setParameters
+  );
   return (
     <LayoutCard>
-      <MultiScanField {...props} />
-      <VisitDirField
-        {...props}
+      <MultiScanArray {...field("scans")} />
+      <DirField
         label="Output folder"
-        parameterName="outputFolder"
+        path={`${visitDirpath}`}
+        {...field("outputFolder")}
       />
     </LayoutCard>
   );

@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import { Info } from "lucide-react";
 
 import FormLabel from "@mui/material/FormLabel";
@@ -10,6 +12,8 @@ import Tooltip from "@mui/material/Tooltip";
 import { iconSize } from "./data/ui";
 import type { RawScanRange } from "./types";
 
+import { validateScanRange } from "./utils/validation";
+
 type MultiScanProps = {
   title?: string;
   info?: string;
@@ -18,6 +22,19 @@ type MultiScanProps = {
 };
 
 const MultiScan = ({ title, info, value, onChange }: MultiScanProps) => {
+  const { errors } = validateScanRange(value);
+  const [touched, setTouched] = useState({
+    start: false,
+    end: false,
+    excluded: false,
+  });
+
+  const displayError = {
+    start: touched.start && errors.start,
+    end: touched.end && errors.end,
+    excluded: touched.excluded && errors.excluded,
+  };
+
   return (
     <Stack spacing={0} sx={{ mt: "0px !important" }}>
       {title && (
@@ -33,26 +50,33 @@ const MultiScan = ({ title, info, value, onChange }: MultiScanProps) => {
         </Stack>
       )}
 
-      <Stack direction="row" spacing={1} alignItems="center">
+      <Stack direction="row" spacing={1} alignItems="flex-start">
         <TextField
           size="small"
           label="Start"
           value={value.start}
           onChange={(e) => onChange({ ...value, start: e.target.value })}
+          onBlur={() => setTouched({ ...touched, start: true })}
+          error={!!displayError.start}
+          helperText={displayError.start || " "}
         />
-
         <TextField
           size="small"
           label="End"
           value={value.end}
           onChange={(e) => onChange({ ...value, end: e.target.value })}
+          onBlur={() => setTouched({ ...touched, end: true })}
+          error={!!displayError.end}
+          helperText={displayError.end || " "}
         />
-
         <TextField
           size="small"
           label="Excluded"
           value={value.excluded}
           onChange={(e) => onChange({ ...value, excluded: e.target.value })}
+          onBlur={() => setTouched({ ...touched, excluded: true })}
+          error={!!displayError.excluded}
+          helperText={displayError.excluded || " "}
           slotProps={{
             input: {
               endAdornment: (

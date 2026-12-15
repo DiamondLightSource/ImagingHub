@@ -18,7 +18,7 @@ type Props = {
   desc?: string;
   value: string;
   options: Option[];
-  onChange: (event: MouseEvent<HTMLElement>, value: string | null) => void;
+  onChange: (value: string) => void;
 };
 
 const OptionToggle = ({ label, desc, value, options, onChange }: Props) => {
@@ -31,7 +31,9 @@ const OptionToggle = ({ label, desc, value, options, onChange }: Props) => {
         <ToggleButtonGroup
           exclusive
           value={value}
-          onChange={onChange}
+          onChange={(_, newValue: string | null) => {
+            if (newValue !== null) onChange(newValue);
+          }}
           size="small"
         >
           {options.map((opt) => (

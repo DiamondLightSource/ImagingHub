@@ -1,28 +1,35 @@
-import { useEffect, useState } from "react";
+import DirField from "./../../../../../shared_components/DirField";
+import ElementSelect from "./../../../../../shared_components/ElementSelect";
+import LayoutCard from "./../../../../../shared_components/LayoutCard";
+import MultiScanArray from "./../../../../../shared_components/MultiScanArray";
+import { useFormData } from "./../../../../../shared_components/utils/utils";
 
-import ElementField from "./../base/ElementField";
-import LayoutCard from "./../base/LayoutCard";
-import MultiScanField from "./../base/MultiScanField";
-import VisitDirField from "./../base/VisitDirField";
+import { sparseXanesDefaults } from "./../i14FormData/defaults";
+import { sparseXanesToSubmit } from "./../i14FormData/parametersToSubmit";
 
 import type { TemplateComponentProps } from "./../../../types";
 
-export const SparseXanesParameterConfiguration = (
-  props: TemplateComponentProps
-) => {
+export const SparseXanesParameterConfiguration = ({
+  setParameters,
+  visitDirpath,
+}: TemplateComponentProps) => {
+  const { field } = useFormData(
+    sparseXanesDefaults,
+    sparseXanesToSubmit(visitDirpath),
+    setParameters
+  );
   return (
     <LayoutCard>
-      <MultiScanField {...props} />
-      <ElementField
-        {...props}
+      <MultiScanArray {...field("scans")} />
+      <ElementSelect
         title="Edge Element"
         info="Line group to be aligned"
-        parameterNames={["edgeElement", "edgeTransition"]}
+        {...field("edgeElement")}
       />
-      <VisitDirField
-        {...props}
+      <DirField
         label="Output folder"
-        parameterName="outputFolder"
+        path={`${visitDirpath}`}
+        {...field("outputFolder")}
       />
     </LayoutCard>
   );
