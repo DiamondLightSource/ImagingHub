@@ -6,12 +6,14 @@ import { WORKFLOWSTABLE_QUERY } from "../../../graphql/WorkflowDataFetcher/Workf
 import { useQuery } from "@apollo/client/react";
 import { WorkflowsListContents } from "./WorkflowsListContents";
 import { useServerSidePagination } from "../useServerSidePagination";
+import { WorkflowFilter } from "../../../../../src/__generated__/types";
 
 type WorkflowsListProps = {
   visit: Visit;
   selectedWorkflowId: string | null;
   setSelectedWorkflowId: (_: string | null) => void;
   setSelectedWorkflowName: (_: string | null) => void;
+  scanNumber: number | null;
 };
 
 export const WorkflowsList: React.FC<WorkflowsListProps> = ({
@@ -19,6 +21,7 @@ export const WorkflowsList: React.FC<WorkflowsListProps> = ({
   selectedWorkflowId,
   setSelectedWorkflowId,
   setSelectedWorkflowName,
+  scanNumber,
 }: WorkflowsListProps) => {
   const {
     cursor,
@@ -33,6 +36,11 @@ export const WorkflowsList: React.FC<WorkflowsListProps> = ({
     visit,
     limit: selectedLimit,
     cursor,
+    filter: scanNumber
+      ? ({
+          parameters: { parameterName: "scanId", value: String(scanNumber) },
+        } as WorkflowFilter)
+      : null,
   };
 
   const { data, previousData } = useQuery(WORKFLOWSTABLE_QUERY, {
