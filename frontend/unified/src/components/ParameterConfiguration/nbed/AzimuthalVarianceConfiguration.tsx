@@ -40,6 +40,7 @@ export const AzimuthalVarianceConfiguration = ({
       bin_factor: binning,
       hot_pix_thresh: hotPixelThrshold,
       peak_finding_minAbsoluteIntensity: braggDiskMin,
+      n_annular: azimuthalBins
     });
   }, [
     sample,
